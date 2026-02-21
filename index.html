@@ -34,8 +34,8 @@
             height: 100vh;
             overflow: hidden;
             display: grid;
-            grid-template-columns: 240px 1fr;
-            grid-template-rows: 1fr auto;
+            grid-template-columns: 220px 1fr;
+            grid-template-rows: 1fr;
         }
 
         /* ====== Scan line ====== */
@@ -49,35 +49,37 @@
             0% { top: -2px; opacity: 0; } 5% { opacity: 1; } 95% { opacity: 1; } 100% { top: 100vh; opacity: 0; }
         }
 
-        /* ====== Clock Bar ====== */
-        #clock-bar {
-            grid-column: 1 / -1; grid-row: 2;
-            display: flex; align-items: center; justify-content: center;
-            padding: 0 24px; height: 52px;
-            background: var(--panel); border-top: 1px solid var(--border);
-            position: relative; z-index: 2;
+        /* ====== Sidebar (Clock) ====== */
+        #sidebar {
+            grid-column: 1; grid-row: 1;
+            background: var(--panel); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            align-items: center;
+            position: relative; overflow: hidden; z-index: 1;
+            padding: 0 14px;
         }
-        #clock-time {
-            font-family: 'Orbitron', monospace; font-size: 2rem; font-weight: 900;
+        #sidebar > * { position: relative; z-index: 1; }
+
+        #sidebar-clock {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+        }
+        #sidebar-hour {
+            font-family: 'Orbitron', monospace; font-size: 5.5rem; font-weight: 900;
             color: #d0d6de; text-shadow: 1px 1px 0 rgba(26,58,92,0.5);
-            letter-spacing: 0.06em;
+            letter-spacing: 0.04em; line-height: 1;
         }
-        #clock-sec {
-            font-family: 'Orbitron', monospace; font-size: 0.6rem; font-weight: 700;
-            color: var(--silver-dim); margin-left: 2px;
-            align-self: flex-end; margin-bottom: 6px; width: 2em; display: inline-block;
+        #sidebar-min {
+            font-family: 'Orbitron', monospace; font-size: 5.5rem; font-weight: 900;
+            color: #90a0b4; text-shadow: 1px 1px 0 rgba(26,58,92,0.5);
+            letter-spacing: 0.04em; line-height: 1; margin-top: -6px;
         }
-        .clock-sep { width: 1px; height: 18px; background: var(--border); margin: 0 16px; transform: skewX(-12deg); }
-        #clock-date {
-            font-family: 'Orbitron', monospace; font-size: 0.85rem; font-weight: 700;
-            color: var(--silver-dim); letter-spacing: 0.12em;
-        }
-        #clock-weekday {
-            font-size: 0.9rem; font-weight: 900; color: var(--silver);
-            margin-left: 12px; letter-spacing: 0.15em;
+        #sidebar-sec {
+            font-family: 'Orbitron', monospace; font-size: 1rem; font-weight: 700;
+            color: var(--silver-dim); margin-top: 4px; letter-spacing: 0.06em;
         }
         #auth-button {
-            position: absolute; right: 24px; background: transparent;
+            margin-bottom: 8px; background: transparent;
             color: var(--silver-dim); border: 1px solid var(--border);
             padding: 5px 16px; cursor: pointer; font-size: 0.55rem;
             font-family: 'Orbitron', monospace; font-weight: 700; letter-spacing: 0.1em;
@@ -86,40 +88,22 @@
         #auth-button:hover { background: var(--panel-light); color: var(--silver); }
         #auth-button.authed { color: var(--text-dim); cursor: default; }
 
-        /* ====== Sidebar ====== */
-        #sidebar {
-            grid-column: 1; grid-row: 1;
-            background: var(--panel); border-right: 1px solid var(--border);
-            display: flex; flex-direction: column;
-            position: relative; overflow: hidden; z-index: 1;
+        #sidebar-bottom {
+            width: 100%; padding: 12px 4px;
+            border-top: 1px solid var(--border);
+            text-align: center;
         }
-        #sidebar > * { position: relative; z-index: 1; }
-        .sidebar-divider { height: 1px; background: var(--border); flex-shrink: 0; }
+        #sidebar-date {
+            font-family: 'Orbitron', monospace; font-size: 0.85rem; font-weight: 700;
+            color: var(--silver-dim); letter-spacing: 0.12em;
+        }
+        #sidebar-weekday {
+            font-size: 0.9rem; font-weight: 900; color: var(--silver);
+            letter-spacing: 0.15em; margin-top: 3px;
+        }
 
-        .weather-block { padding: 12px 14px; flex: 1; overflow-y: auto; min-height: 0; }
-        .weather-block h3 {
-            font-family: 'Orbitron', monospace; font-size: 0.6rem; font-weight: 900;
-            color: var(--silver-dim); letter-spacing: 0.18em;
-            margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid var(--border);
-        }
-        .weather-block h3 .la { color: var(--accent-dim); }
-        .weather-row {
-            display: grid; grid-template-columns: 56px 22px 1fr auto;
-            align-items: center; gap: 4px; padding: 4px 0;
-            border-bottom: 1px solid #0c1018; font-size: 0.74rem;
-        }
-        .weather-row.today-row {
-            background: rgba(26,58,92,0.12); border-left: 2px solid var(--blue-light);
-            padding-left: 5px; margin-left: -5px;
-        }
-        .weather-row-date { color: var(--text-dim); font-size: 0.68rem; font-weight: 900; }
-        .weather-row.today-row .weather-row-date { color: var(--silver); }
-        .weather-row-icon { font-size: 0.95rem; }
-        .weather-row-temp { font-weight: 900; font-size: 0.74rem; }
         .wr-high { color: var(--accent); }
         .wr-low { color: var(--blue-light); }
-        .weather-row-pop { color: var(--blue-light); font-size: 0.64rem; text-align: right; font-weight: 900; }
-        .weather-loading { color: var(--text-dim); font-size: 0.68rem; padding: 6px 0; font-family: 'Orbitron', monospace; }
 
         /* ====== Main ====== */
         #main {
@@ -128,30 +112,45 @@
         }
         #main > * { position: relative; z-index: 1; }
 
-        /* Day column headers */
-        #day-headers {
+        /* Day column footers */
+        #day-footers {
             display: grid; flex-shrink: 0;
-            border-bottom: 2px solid var(--border);
+            border-top: 2px solid var(--border);
             background: var(--panel);
         }
-        .dh-spacer { /* time label column spacer */ }
-        .dh {
-            text-align: center; padding: 8px 4px;
+        .df-spacer { /* time label column spacer */ }
+        .df {
+            text-align: center; padding: 6px 2px 8px;
             border-left: 1px solid var(--border);
         }
-        .dh-dow {
+        .df-dow {
             font-family: 'Orbitron', monospace; font-weight: 900;
-            color: var(--text-dim); font-size: 0.6rem; letter-spacing: 0.15em;
+            color: var(--text-dim); font-size: 0.55rem; letter-spacing: 0.15em;
         }
-        .dh-num {
+        .df-num {
             font-family: 'Orbitron', monospace; font-weight: 900;
-            font-size: 1.4rem; color: #2e3844; line-height: 1.15;
+            font-size: 1.3rem; color: #2e3844; line-height: 1.15;
         }
-        .dh.today { background: var(--blue); }
-        .dh.today .dh-dow { color: rgba(200,210,220,0.6); }
-        .dh.today .dh-num { color: #c8d0d8; }
-        .dh.sat .dh-dow, .dh.sat .dh-num { color: var(--blue-light); }
-        .dh.sun .dh-dow, .dh.sun .dh-num { color: var(--accent-dim); }
+        .df.today { background: var(--blue); }
+        .df.today .df-dow { color: rgba(200,210,220,0.6); }
+        .df.today .df-num { color: #c8d0d8; }
+        .df.sat .df-dow, .df.sat .df-num { color: var(--blue-light); }
+        .df.sun .df-dow, .df.sun .df-num { color: var(--accent-dim); }
+        .df-weather {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 1px; margin-top: 3px;
+        }
+        .df-weather-row {
+            display: flex; align-items: center; justify-content: center;
+            gap: 2px; font-size: 0.55rem; line-height: 1;
+        }
+        .df-weather-label {
+            font-family: 'Orbitron', monospace; font-size: 0.4rem; font-weight: 900;
+            color: var(--silver-dim); letter-spacing: 0.08em;
+        }
+        .df-weather-icon { font-size: 0.75rem; }
+        .df-weather-temp { font-weight: 900; font-size: 0.55rem; }
+        .df-weather-pop { color: var(--blue-light); font-size: 0.48rem; font-weight: 900; }
 
         /* All-day strip */
         #allday-strip {
@@ -183,10 +182,10 @@
         }
         .time-mark-label {
             font-family: 'Orbitron', monospace; font-size: 0.55rem; font-weight: 900;
-            color: #2a3444; padding-right: 6px; white-space: nowrap; text-align: right;
+            color: #3e4e60; padding-right: 6px; white-space: nowrap; text-align: right;
             width: 100%;
         }
-        .time-mark-label.on-hour { color: #3a4858; }
+        .time-mark-label.on-hour { color: #5a6a7c; }
 
         /* Dot markers between hours */
         .time-dot {
@@ -210,28 +209,30 @@
             position: relative; border-left: 1px solid var(--border);
         }
 
-        /* ====== Event blocks (timetable style) ====== */
+        /* ====== Event blocks (white style) ====== */
         .ev-block {
             position: absolute;
-            background: var(--event-bg);
-            border: 1px solid var(--event-border);
+            background: rgba(255,255,255,0.92);
+            border: 1px solid rgba(200,205,215,0.5);
+            border-left: 4px solid #4a80c0;
             display: flex; flex-direction: column;
             align-items: center; justify-content: center;
             text-align: center;
             padding: 4px 5px;
             overflow: hidden;
             z-index: 2;
-            cursor: default;
-            transition: background 0.12s;
+            cursor: grab;
+            transition: box-shadow 0.15s, transform 0.15s, background 0.12s;
+            border-radius: 3px;
         }
         .ev-block:hover {
-            background: #1a2a3c;
-            border-color: var(--blue-light);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+            transform: translateY(-1px);
             z-index: 5;
         }
         .ev-block .ev-name {
             font-weight: 900; font-size: 0.78rem;
-            color: #d0d8e0;
+            color: #1a1a2e;
             line-height: 1.2;
             overflow: hidden; text-overflow: ellipsis;
             display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
@@ -240,7 +241,7 @@
         .ev-block .ev-span {
             font-family: 'Orbitron', monospace;
             font-size: 0.5rem; font-weight: 700;
-            color: var(--text-dim); letter-spacing: 0.03em;
+            color: #5a6070; letter-spacing: 0.03em;
             margin-top: 2px; white-space: nowrap;
         }
         /* Small events: single line */
@@ -249,6 +250,28 @@
             white-space: nowrap;
         }
         .ev-block.ev-sm .ev-span { display: none; }
+
+        /* Dragging state */
+        .ev-block.dragging {
+            opacity: 0.5; cursor: grabbing;
+        }
+        .ev-block-ghost {
+            position: absolute;
+            background: rgba(255,255,255,0.6);
+            border: 1px dashed #4a80c0;
+            border-left: 4px solid #4a80c0;
+            border-radius: 3px;
+            z-index: 20; pointer-events: none;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            text-align: center;
+            padding: 4px 5px;
+            overflow: hidden;
+        }
+        .ev-block-ghost .ev-name {
+            font-weight: 900; font-size: 0.78rem;
+            color: #1a1a2e; opacity: 0.7;
+        }
 
         /* Now line */
         .now-line {
@@ -260,6 +283,67 @@
             width: 8px; height: 8px; background: var(--accent); border-radius: 50%;
         }
 
+        /* Drag preview (new event creation) */
+        .drag-preview {
+            position: absolute; left: 2px; right: 2px;
+            background: rgba(42, 80, 128, 0.35);
+            border: 1px solid rgba(42, 80, 128, 0.6);
+            border-radius: 3px;
+            z-index: 8; pointer-events: none;
+        }
+
+        /* Event creation/edit popup */
+        .event-popup {
+            position: fixed; z-index: 200;
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            padding: 14px;
+            min-width: 260px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+        }
+        .event-popup-title {
+            font-family: 'Orbitron', monospace; font-size: 0.55rem; font-weight: 900;
+            color: var(--silver-dim); letter-spacing: 0.15em;
+            margin-bottom: 10px;
+        }
+        .event-popup label {
+            display: block; font-size: 0.6rem; font-weight: 900;
+            color: var(--text-dim); letter-spacing: 0.1em; margin-bottom: 3px;
+        }
+        .event-popup input[type="text"],
+        .event-popup input[type="time"] {
+            width: 100%; background: var(--bg); color: var(--silver);
+            border: 1px solid var(--border); padding: 6px 8px;
+            font-family: 'Noto Sans JP', sans-serif; font-size: 0.82rem;
+            font-weight: 700; margin-bottom: 8px; outline: none;
+        }
+        .event-popup input:focus { border-color: var(--blue-light); }
+        .event-popup-time-row {
+            display: flex; gap: 8px;
+        }
+        .event-popup-time-row > div { flex: 1; }
+        .event-popup-buttons {
+            display: flex; gap: 8px; margin-top: 6px;
+        }
+        .event-popup-buttons button {
+            flex: 1; padding: 6px 0; cursor: pointer;
+            font-family: 'Orbitron', monospace; font-size: 0.6rem;
+            font-weight: 900; letter-spacing: 0.1em; border: 1px solid var(--border);
+        }
+        .btn-create, .btn-save {
+            background: var(--blue); color: #c0c8d0;
+        }
+        .btn-create:hover, .btn-save:hover { background: var(--blue-light); }
+        .btn-cancel {
+            background: transparent; color: var(--text-dim);
+        }
+        .btn-cancel:hover { background: var(--panel); color: var(--silver); }
+        .btn-delete {
+            background: rgba(180,30,40,0.15); color: var(--accent);
+            border-color: var(--accent-dim);
+        }
+        .btn-delete:hover { background: rgba(180,30,40,0.3); }
+
         /* Scrollbar */
         ::-webkit-scrollbar { width: 3px; height: 3px; }
         ::-webkit-scrollbar-track { background: transparent; }
@@ -270,54 +354,54 @@
     <div class="scan-line"></div>
 
     <aside id="sidebar">
-        <div class="weather-block">
-            <h3><span class="la">//</span> TOKYO</h3>
-            <div id="weather-tokyo-rows"><span class="weather-loading">LOADING...</span></div>
+        <div id="sidebar-clock">
+            <div id="sidebar-hour">--</div>
+            <div id="sidebar-min">--</div>
+            <div id="sidebar-sec">:--</div>
         </div>
-        <div class="sidebar-divider"></div>
-        <div class="weather-block">
-            <h3><span class="la">//</span> KISARAZU</h3>
-            <div id="weather-kisarazu-rows"><span class="weather-loading">LOADING...</span></div>
+        <button id="auth-button" onclick="handleAuth()">SIGN IN</button>
+        <div id="sidebar-bottom">
+            <div id="sidebar-date">----.--.--</div>
+            <div id="sidebar-weekday">---</div>
         </div>
     </aside>
 
     <div id="main">
-        <div id="day-headers"></div>
         <div id="allday-strip"></div>
         <div id="timetable-scroll">
             <div id="timetable"></div>
         </div>
-    </div>
-
-    <div id="clock-bar">
-        <span id="clock-time">--:--</span><span id="clock-sec">:--</span>
-        <div class="clock-sep"></div>
-        <span id="clock-date">----.--.--</span><span id="clock-weekday">---</span>
-        <button id="auth-button" onclick="handleAuth()">SIGN IN</button>
+        <div id="day-footers"></div>
     </div>
 
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script src="https://apis.google.com/js/api.js" async defer></script>
     <script>
     const CLIENT_ID = '985674883299-p3v99nj3io9a8rti0foho0v0nd6d3297.apps.googleusercontent.com';
-    const SCOPES = 'https://www.googleapis.com/auth/calendar.readonly';
+    const SCOPES = 'https://www.googleapis.com/auth/calendar';
     const WKEN = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
 
     const HOUR_START = 7;
     const HOUR_END = 24;
-    const PX_PER_MIN = 1.2; // pixels per minute — controls density
+    const PX_PER_MIN = 1.2;
     const TIME_COL_W = 48;
 
-    // ── Clock ──
+    // Weather data stored globally for day header display
+    let weatherDataTokyo = [];
+    let weatherDataKisarazu = [];
+
+    // ── Clock (sidebar) ──
     function updateClock() {
         const n = new Date();
-        document.getElementById('clock-time').textContent =
-            `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
-        document.getElementById('clock-sec').textContent =
+        document.getElementById('sidebar-hour').textContent =
+            String(n.getHours()).padStart(2,'0');
+        document.getElementById('sidebar-min').textContent =
+            String(n.getMinutes()).padStart(2,'0');
+        document.getElementById('sidebar-sec').textContent =
             `:${String(n.getSeconds()).padStart(2,'0')}`;
-        document.getElementById('clock-date').textContent =
+        document.getElementById('sidebar-date').textContent =
             `${n.getFullYear()}.${String(n.getMonth()+1).padStart(2,'0')}.${String(n.getDate()).padStart(2,'0')}`;
-        document.getElementById('clock-weekday').textContent =
+        document.getElementById('sidebar-weekday').textContent =
             ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][n.getDay()];
     }
     setInterval(updateClock, 1000); updateClock();
@@ -397,19 +481,24 @@
         const totalMin = (HOUR_END - HOUR_START) * 60;
         const gridH = totalMin * PX_PER_MIN;
 
-        // ── Day headers ──
-        const dh = document.getElementById('day-headers');
-        dh.style.gridTemplateColumns = gridCols;
-        dh.innerHTML = '<div class="dh-spacer"></div>';
+        // ── Day footers ──
+        const df = document.getElementById('day-footers');
+        df.style.gridTemplateColumns = gridCols;
+        df.innerHTML = '<div class="df-spacer"></div>';
         days.forEach(({ date }) => {
             const dow = date.getDay(), isT = date.toDateString() === today.toDateString();
-            const el = document.createElement('div'); el.className = 'dh';
+            const el = document.createElement('div'); el.className = 'df';
+            el.dataset.dateKey = dk(date);
             if (isT) el.classList.add('today');
             else if (dow === 6) el.classList.add('sat');
             else if (dow === 0) el.classList.add('sun');
-            el.innerHTML = `<div class="dh-dow">${WKEN[dow]}</div><div class="dh-num">${date.getDate()}</div>`;
-            dh.appendChild(el);
+            el.innerHTML =
+                `<div class="df-num">${date.getDate()}</div>` +
+                `<div class="df-dow">${WKEN[dow]}</div>` +
+                `<div class="df-weather" data-date-key="${dk(date)}"></div>`;
+            df.appendChild(el);
         });
+        updateDayFooterWeather();
 
         // ── All-day strip ──
         const as = document.getElementById('allday-strip');
@@ -441,20 +530,17 @@
         for (let h = HOUR_START; h < HOUR_END; h++) {
             const yH = (h - HOUR_START) * 60 * PX_PER_MIN;
 
-            // Hour label
             const lbl = document.createElement('div');
             lbl.className = 'time-mark'; lbl.style.top = yH + 'px';
             lbl.innerHTML = `<span class="time-mark-label on-hour">${String(h).padStart(2,'0')}:00</span>`;
             tc.appendChild(lbl);
 
-            // :30 label
             const y30 = yH + 30 * PX_PER_MIN;
             const lbl30 = document.createElement('div');
             lbl30.className = 'time-mark'; lbl30.style.top = y30 + 'px';
             lbl30.innerHTML = `<span class="time-mark-label">${String(h).padStart(2,'0')}:30</span>`;
             tc.appendChild(lbl30);
 
-            // Dot markers at :15 and :45
             [15, 45].forEach(m => {
                 const dot = document.createElement('div');
                 dot.className = 'time-dot';
@@ -467,7 +553,9 @@
         // ── Day lanes ──
         days.forEach(({ date, timed }, di) => {
             const lane = document.createElement('div');
-            lane.className = 'day-lane'; lane.style.gridColumn = di + 2; lane.style.gridRow = 1;
+            lane.className = 'day-lane';
+            lane.style.gridColumn = di + 2; lane.style.gridRow = 1;
+            lane.dataset.dayIndex = di;
 
             // Grid lines
             for (let h = HOUR_START; h <= HOUR_END; h++) {
@@ -520,6 +608,11 @@
                 el.style.height = Math.max(22, h) + 'px';
                 el.style.left = `calc(${lPct}% + 2px)`;
                 el.style.width = `calc(${wPct}% - 4px)`;
+                el.dataset.eventId = ev.id;
+                el.dataset.dayIndex = di;
+                el.dataset.startMin = sm;
+                el.dataset.endMin = em;
+                el.dataset.summary = ev.summary || 'Untitled';
 
                 const timeRange = `${fmtTime(es)} - ${fmtTime(ee)}`;
                 el.innerHTML =
@@ -591,17 +684,28 @@
         return Object.values(R).filter(d=>d.code).sort((a,b)=>a.date-b.date);
     }
 
-    function renderWeatherRows(cid, days) {
-        const c=document.getElementById(cid), today=new Date(); today.setHours(0,0,0,0);
-        c.innerHTML='';
-        if(!days.length){c.innerHTML='<span class="weather-loading">NO DATA</span>';return;}
-        days.forEach(day=>{
-            const isT=day.date.getTime()===today.getTime();
-            const r=document.createElement('div');r.className='weather-row'+(isT?' today-row':'');
-            const dow=WKEN[day.date.getDay()],ds=`${day.date.getMonth()+1}/${day.date.getDate()} ${dow}`;
-            let th='';if(day.tempMax)th+=`<span class="wr-high">${day.tempMax}°</span>`;if(day.tempMin)th+=`<span class="wr-low">/${day.tempMin}°</span>`;
-            r.innerHTML=`<div class="weather-row-date">${ds}</div><div class="weather-row-icon">${wi(day.code)}</div><div class="weather-row-temp">${th}</div><div class="weather-row-pop">${day.pop?day.pop+'%':''}</div>`;
-            c.appendChild(r);
+    function buildWeatherLine(w) {
+        if (!w) return '';
+        let html = `<span class="df-weather-icon">${wi(w.code)}</span>`;
+        let temp = '';
+        if (w.tempMax) temp += `<span class="wr-high">${w.tempMax}°</span>`;
+        if (w.tempMin) temp += `<span class="wr-low">/${w.tempMin}°</span>`;
+        if (temp) html += `<span class="df-weather-temp">${temp}</span>`;
+        if (w.pop) html += `<span class="df-weather-pop">${w.pop}%</span>`;
+        return html;
+    }
+
+    function updateDayFooterWeather() {
+        const cells = document.querySelectorAll('.df-weather[data-date-key]');
+        cells.forEach(cell => {
+            const key = cell.dataset.dateKey;
+            const tw = weatherDataTokyo.find(d => dk(d.date) === key);
+            const kw = weatherDataKisarazu.find(d => dk(d.date) === key);
+            if (!tw && !kw) { cell.innerHTML = ''; return; }
+            let html = '';
+            if (tw) html += `<div class="df-weather-row"><span class="df-weather-label">T</span>${buildWeatherLine(tw)}</div>`;
+            if (kw) html += `<div class="df-weather-row"><span class="df-weather-label">K</span>${buildWeatherLine(kw)}</div>`;
+            cell.innerHTML = html;
         });
     }
 
@@ -613,15 +717,427 @@
             ]);
             if(!tr.ok||!cr.ok)throw new Error('HTTP error');
             const td=await tr.json(),cd=await cr.json();
-            renderWeatherRows('weather-tokyo-rows',parseForecast(td,'130010',0));
-            renderWeatherRows('weather-kisarazu-rows',parseForecast(cd,'120030',1));
+            weatherDataTokyo = parseForecast(td,'130010',0);
+            weatherDataKisarazu = parseForecast(cd,'120030',1);
+            updateDayFooterWeather();
         } catch(e) {
             console.error(e);
-            document.getElementById('weather-tokyo-rows').innerHTML='<span class="weather-loading">ERROR</span>';
-            document.getElementById('weather-kisarazu-rows').innerHTML='<span class="weather-loading">ERROR</span>';
         }
     }
     fetchWeather(); setInterval(fetchWeather, 3*60*60*1000);
+
+    // ── Drag-to-create (empty space) ──
+    let dragState = null;
+
+    function snapTo15(min) { return Math.round(min / 15) * 15; }
+    function yToMin(y) { return HOUR_START * 60 + y / PX_PER_MIN; }
+    function minToTimeStr(m) {
+        const h = Math.floor(m / 60), mm = m % 60;
+        return `${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+    }
+
+    function getLaneY(lane, clientY) {
+        const rect = lane.getBoundingClientRect();
+        const scrollEl = lane.closest('#timetable-scroll');
+        return clientY - rect.top + scrollEl.scrollTop - lane.offsetTop;
+    }
+
+    // ── Event drag-move state ──
+    let evDragState = null;
+
+    function setupDragListeners() {
+        document.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            if (document.querySelector('.event-popup')) return;
+
+            // Check if clicking on an event block
+            const evBlock = e.target.closest('.ev-block');
+            if (evBlock) {
+                // Start potential drag-move for existing event
+                const lane = evBlock.closest('.day-lane');
+                if (!lane) return;
+                const rect = evBlock.getBoundingClientRect();
+                evDragState = {
+                    block: evBlock,
+                    eventId: evBlock.dataset.eventId,
+                    summary: evBlock.dataset.summary,
+                    startMin: parseInt(evBlock.dataset.startMin),
+                    endMin: parseInt(evBlock.dataset.endMin),
+                    origDayIndex: parseInt(evBlock.dataset.dayIndex),
+                    duration: parseInt(evBlock.dataset.endMin) - parseInt(evBlock.dataset.startMin),
+                    mouseDownX: e.clientX,
+                    mouseDownY: e.clientY,
+                    offsetY: e.clientY - rect.top,
+                    isDragging: false,
+                    ghost: null,
+                };
+                e.preventDefault();
+                return;
+            }
+
+            // Drag-to-create on empty space
+            const lane = e.target.closest('.day-lane');
+            if (!lane) return;
+
+            const y = getLaneY(lane, e.clientY);
+            const startMin = snapTo15(yToMin(y));
+            if (startMin < HOUR_START * 60 || startMin >= HOUR_END * 60) return;
+
+            const lanes = document.querySelectorAll('.day-lane');
+            let dayIndex = -1;
+            lanes.forEach((l, i) => { if (l === lane) dayIndex = i; });
+            if (dayIndex < 0) return;
+
+            const preview = document.createElement('div');
+            preview.className = 'drag-preview';
+            const topPx = (startMin - HOUR_START * 60) * PX_PER_MIN;
+            preview.style.top = topPx + 'px';
+            preview.style.height = (15 * PX_PER_MIN) + 'px';
+            lane.appendChild(preview);
+
+            dragState = { lane, preview, dayIndex, startMin, currentMin: startMin + 15 };
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            // Event drag-move
+            if (evDragState) {
+                const dx = e.clientX - evDragState.mouseDownX;
+                const dy = e.clientY - evDragState.mouseDownY;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+
+                if (!evDragState.isDragging && dist > 5) {
+                    // Start dragging
+                    evDragState.isDragging = true;
+                    evDragState.block.classList.add('dragging');
+
+                    // Create ghost
+                    const ghost = document.createElement('div');
+                    ghost.className = 'ev-block-ghost';
+                    ghost.style.height = evDragState.block.style.height;
+                    ghost.style.width = evDragState.block.style.width;
+                    ghost.innerHTML = `<div class="ev-name">${escapeHtml(evDragState.summary)}</div>`;
+                    evDragState.ghost = ghost;
+                }
+
+                if (evDragState.isDragging && evDragState.ghost) {
+                    // Find which lane we're over
+                    const lanes = document.querySelectorAll('.day-lane');
+                    let targetLane = null;
+                    let targetDayIndex = -1;
+                    lanes.forEach((l, i) => {
+                        const r = l.getBoundingClientRect();
+                        if (e.clientX >= r.left && e.clientX <= r.right) {
+                            targetLane = l; targetDayIndex = i;
+                        }
+                    });
+
+                    if (targetLane) {
+                        // Remove ghost from previous lane, add to new
+                        if (evDragState.ghost.parentNode !== targetLane) {
+                            if (evDragState.ghost.parentNode) evDragState.ghost.remove();
+                            targetLane.appendChild(evDragState.ghost);
+                        }
+
+                        const y = getLaneY(targetLane, e.clientY) - evDragState.offsetY;
+                        let newStartMin = snapTo15(yToMin(y));
+                        newStartMin = Math.max(HOUR_START * 60, Math.min(HOUR_END * 60 - evDragState.duration, newStartMin));
+                        const topPx = (newStartMin - HOUR_START * 60) * PX_PER_MIN;
+                        evDragState.ghost.style.top = topPx + 'px';
+                        evDragState.ghost.style.left = '2px';
+                        evDragState.ghost.style.right = '2px';
+                        evDragState.ghost.style.width = 'auto';
+                        evDragState.currentStartMin = newStartMin;
+                        evDragState.currentDayIndex = targetDayIndex;
+                    }
+                }
+                return;
+            }
+
+            // Drag-to-create
+            if (!dragState) return;
+            const rect = dragState.lane.getBoundingClientRect();
+            const scrollEl = dragState.lane.closest('#timetable-scroll');
+            const y = e.clientY - rect.top + scrollEl.scrollTop - dragState.lane.offsetTop;
+            let endMin = snapTo15(yToMin(y));
+            endMin = Math.max(dragState.startMin + 15, Math.min(HOUR_END * 60, endMin));
+            dragState.currentMin = endMin;
+
+            const top = (dragState.startMin - HOUR_START * 60) * PX_PER_MIN;
+            const h = (endMin - dragState.startMin) * PX_PER_MIN;
+            dragState.preview.style.top = top + 'px';
+            dragState.preview.style.height = h + 'px';
+        });
+
+        document.addEventListener('mouseup', (e) => {
+            // Event drag-move end
+            if (evDragState) {
+                const state = evDragState;
+                evDragState = null;
+
+                if (state.ghost) state.ghost.remove();
+                state.block.classList.remove('dragging');
+
+                if (state.isDragging && state.currentStartMin !== undefined) {
+                    // Perform the move via API
+                    moveEvent(state.eventId, state.origDayIndex, state.currentDayIndex,
+                              state.startMin, state.currentStartMin, state.duration);
+                } else {
+                    // It was a click, not a drag — show edit popup
+                    showEditPopup(state.eventId, state.summary, state.startMin, state.endMin,
+                                  state.origDayIndex, e.clientX, e.clientY);
+                }
+                return;
+            }
+
+            // Drag-to-create end
+            if (!dragState) return;
+            const { lane, preview, dayIndex, startMin, currentMin } = dragState;
+            dragState = null;
+            preview.remove();
+
+            if (currentMin - startMin < 15) return;
+            showEventPopup(dayIndex, startMin, currentMin, e.clientX, e.clientY);
+        });
+    }
+
+    // ── Move event via API ──
+    async function moveEvent(eventId, origDayIndex, newDayIndex, origStartMin, newStartMin, duration) {
+        const { start } = get7DayRange();
+        const newDate = new Date(start);
+        newDate.setDate(start.getDate() + newDayIndex);
+
+        const evStart = new Date(newDate);
+        evStart.setHours(Math.floor(newStartMin / 60), newStartMin % 60, 0, 0);
+        const evEnd = new Date(newDate);
+        const endMin = newStartMin + duration;
+        evEnd.setHours(Math.floor(endMin / 60), endMin % 60, 0, 0);
+
+        try {
+            await gapi.client.calendar.events.patch({
+                calendarId: 'primary',
+                eventId: eventId,
+                resource: {
+                    start: { dateTime: evStart.toISOString(), timeZone: 'Asia/Tokyo' },
+                    end: { dateTime: evEnd.toISOString(), timeZone: 'Asia/Tokyo' },
+                },
+            });
+            fetchCalendarEvents();
+        } catch (err) {
+            console.error('Failed to move event:', err);
+            alert('Failed to move event: ' + (err.result?.error?.message || err.message || 'Unknown error'));
+            fetchCalendarEvents();
+        }
+    }
+
+    // ── Edit popup for existing events ──
+    function showEditPopup(eventId, summary, startMin, endMin, dayIndex, mouseX, mouseY) {
+        const old = document.querySelector('.event-popup');
+        if (old) old.remove();
+
+        const { start } = get7DayRange();
+        const eventDate = new Date(start);
+        eventDate.setDate(start.getDate() + dayIndex);
+        const dateStr = `${eventDate.getFullYear()}.${String(eventDate.getMonth()+1).padStart(2,'0')}.${String(eventDate.getDate()).padStart(2,'0')}`;
+
+        const popup = document.createElement('div');
+        popup.className = 'event-popup';
+        popup.innerHTML = `
+            <div class="event-popup-title">// EDIT EVENT — ${dateStr}</div>
+            <label>TITLE</label>
+            <input type="text" id="ep-title" value="${escapeHtml(summary)}">
+            <div class="event-popup-time-row">
+                <div><label>START</label><input type="time" id="ep-start" value="${minToTimeStr(startMin)}"></div>
+                <div><label>END</label><input type="time" id="ep-end" value="${minToTimeStr(endMin)}"></div>
+            </div>
+            <div class="event-popup-buttons">
+                <button class="btn-save" id="ep-save">SAVE</button>
+                <button class="btn-delete" id="ep-delete">DELETE</button>
+                <button class="btn-cancel" id="ep-cancel">CANCEL</button>
+            </div>
+        `;
+        document.body.appendChild(popup);
+
+        // Position popup
+        const pr = popup.getBoundingClientRect();
+        let left = mouseX + 12, top = mouseY - pr.height / 2;
+        if (left + pr.width > window.innerWidth - 10) left = mouseX - pr.width - 12;
+        if (top < 10) top = 10;
+        if (top + pr.height > window.innerHeight - 10) top = window.innerHeight - pr.height - 10;
+        popup.style.left = left + 'px';
+        popup.style.top = top + 'px';
+
+        const titleInput = document.getElementById('ep-title');
+        titleInput.focus();
+        titleInput.select();
+
+        function closePopup() { popup.remove(); }
+
+        async function saveEvent() {
+            const title = titleInput.value.trim();
+            if (!title) { titleInput.style.borderColor = 'var(--accent)'; titleInput.focus(); return; }
+
+            const startTime = document.getElementById('ep-start').value;
+            const endTime = document.getElementById('ep-end').value;
+            const [sh, sm] = startTime.split(':').map(Number);
+            const [eh, em] = endTime.split(':').map(Number);
+
+            const evStart = new Date(eventDate);
+            evStart.setHours(sh, sm, 0, 0);
+            const evEnd = new Date(eventDate);
+            evEnd.setHours(eh, em, 0, 0);
+
+            if (evEnd <= evStart) { alert('End time must be after start time.'); return; }
+
+            closePopup();
+
+            try {
+                await gapi.client.calendar.events.patch({
+                    calendarId: 'primary',
+                    eventId: eventId,
+                    resource: {
+                        summary: title,
+                        start: { dateTime: evStart.toISOString(), timeZone: 'Asia/Tokyo' },
+                        end: { dateTime: evEnd.toISOString(), timeZone: 'Asia/Tokyo' },
+                    },
+                });
+                fetchCalendarEvents();
+            } catch (err) {
+                console.error(err);
+                alert('Failed to update event: ' + (err.result?.error?.message || err.message || 'Unknown error'));
+            }
+        }
+
+        async function deleteEvent() {
+            if (!confirm('Delete this event?')) return;
+            closePopup();
+            try {
+                await gapi.client.calendar.events.delete({
+                    calendarId: 'primary',
+                    eventId: eventId,
+                });
+                fetchCalendarEvents();
+            } catch (err) {
+                console.error(err);
+                alert('Failed to delete event: ' + (err.result?.error?.message || err.message || 'Unknown error'));
+            }
+        }
+
+        document.getElementById('ep-save').addEventListener('click', saveEvent);
+        document.getElementById('ep-delete').addEventListener('click', deleteEvent);
+        document.getElementById('ep-cancel').addEventListener('click', closePopup);
+
+        titleInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); saveEvent(); }
+            if (e.key === 'Escape') closePopup();
+        });
+        popup.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closePopup();
+        });
+
+        setTimeout(() => {
+            function outsideClick(e) {
+                if (!popup.contains(e.target)) { closePopup(); document.removeEventListener('mousedown', outsideClick); }
+            }
+            document.addEventListener('mousedown', outsideClick);
+        }, 100);
+    }
+
+    // ── Create popup (drag-to-create) ──
+    function showEventPopup(dayIndex, startMin, endMin, mouseX, mouseY) {
+        const old = document.querySelector('.event-popup');
+        if (old) old.remove();
+
+        const { start } = get7DayRange();
+        const eventDate = new Date(start);
+        eventDate.setDate(start.getDate() + dayIndex);
+
+        const popup = document.createElement('div');
+        popup.className = 'event-popup';
+
+        const dateStr = `${eventDate.getFullYear()}.${String(eventDate.getMonth()+1).padStart(2,'0')}.${String(eventDate.getDate()).padStart(2,'0')}`;
+        popup.innerHTML = `
+            <div class="event-popup-title">// NEW EVENT — ${dateStr}</div>
+            <label>TITLE</label>
+            <input type="text" id="ep-title" placeholder="Event title">
+            <div class="event-popup-time-row">
+                <div><label>START</label><input type="time" id="ep-start" value="${minToTimeStr(startMin)}"></div>
+                <div><label>END</label><input type="time" id="ep-end" value="${minToTimeStr(endMin)}"></div>
+            </div>
+            <div class="event-popup-buttons">
+                <button class="btn-create" id="ep-create">CREATE</button>
+                <button class="btn-cancel" id="ep-cancel">CANCEL</button>
+            </div>
+        `;
+        document.body.appendChild(popup);
+
+        const pr = popup.getBoundingClientRect();
+        let left = mouseX + 12, top = mouseY - pr.height / 2;
+        if (left + pr.width > window.innerWidth - 10) left = mouseX - pr.width - 12;
+        if (top < 10) top = 10;
+        if (top + pr.height > window.innerHeight - 10) top = window.innerHeight - pr.height - 10;
+        popup.style.left = left + 'px';
+        popup.style.top = top + 'px';
+
+        const titleInput = document.getElementById('ep-title');
+        titleInput.focus();
+
+        function closePopup() { popup.remove(); }
+
+        async function createEvent() {
+            const title = titleInput.value.trim();
+            if (!title) { titleInput.style.borderColor = 'var(--accent)'; titleInput.focus(); return; }
+
+            const startTime = document.getElementById('ep-start').value;
+            const endTime = document.getElementById('ep-end').value;
+            const [sh, sm] = startTime.split(':').map(Number);
+            const [eh, em] = endTime.split(':').map(Number);
+
+            const evStart = new Date(eventDate);
+            evStart.setHours(sh, sm, 0, 0);
+            const evEnd = new Date(eventDate);
+            evEnd.setHours(eh, em, 0, 0);
+
+            if (evEnd <= evStart) { alert('End time must be after start time.'); return; }
+
+            closePopup();
+
+            try {
+                await gapi.client.calendar.events.insert({
+                    calendarId: 'primary',
+                    resource: {
+                        summary: title,
+                        start: { dateTime: evStart.toISOString(), timeZone: 'Asia/Tokyo' },
+                        end: { dateTime: evEnd.toISOString(), timeZone: 'Asia/Tokyo' },
+                    },
+                });
+                fetchCalendarEvents();
+            } catch (err) {
+                console.error(err);
+                alert('Failed to create event: ' + (err.result?.error?.message || err.message || 'Unknown error'));
+            }
+        }
+
+        document.getElementById('ep-create').addEventListener('click', createEvent);
+        document.getElementById('ep-cancel').addEventListener('click', closePopup);
+
+        titleInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); createEvent(); }
+            if (e.key === 'Escape') closePopup();
+        });
+        popup.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closePopup();
+        });
+
+        setTimeout(() => {
+            function outsideClick(e) {
+                if (!popup.contains(e.target)) { closePopup(); document.removeEventListener('mousedown', outsideClick); }
+            }
+            document.addEventListener('mousedown', outsideClick);
+        }, 100);
+    }
+
+    setupDragListeners();
     </script>
 </body>
 </html>
