@@ -352,6 +352,23 @@
         }
         .btn-delete:hover { background: rgba(180,30,40,0.3); }
 
+        /* Zoom control */
+        #zoom-ctrl {
+            display: flex; gap: 2px;
+            padding: 4px 0;
+        }
+        #zoom-ctrl button {
+            width: 26px; height: 26px;
+            background: transparent; border: 1px solid var(--border);
+            color: var(--silver-dim); cursor: pointer;
+            font-family: 'Orbitron', monospace; font-size: 0.8rem; font-weight: 900;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 3px; transition: all 0.12s;
+        }
+        #zoom-ctrl button:hover {
+            background: var(--panel-light); color: var(--silver);
+        }
+
         /* Scrollbar */
         ::-webkit-scrollbar { width: 3px; height: 3px; }
         ::-webkit-scrollbar-track { background: transparent; }
@@ -368,6 +385,11 @@
             <div id="sidebar-sec">:--</div>
         </div>
         <button id="auth-button" onclick="handleAuth()">SIGN IN</button>
+        <div id="zoom-ctrl">
+            <button onclick="zoomOut()" title="Zoom out">−</button>
+            <button onclick="zoomFit()" title="Fit to screen">·</button>
+            <button onclick="zoomIn()" title="Zoom in">+</button>
+        </div>
         <div id="sidebar-bottom">
             <div id="sidebar-date">----.--.--</div>
             <div id="sidebar-weekday">---</div>
@@ -396,7 +418,7 @@
 
     const HOUR_START = 7;
     const HOUR_END = 24;
-    const PX_PER_MIN = 1.2;
+    let pxPerMin = 1.2;
     const TIME_COL_W = 48;
 
     // Weather data stored globally for day header display
@@ -436,7 +458,7 @@
                 tokenExpiresAt = Date.now() + (r.expires_in - 60) * 1000;
                 document.getElementById('auth-button').textContent = 'AUTHORIZED';
                 document.getElementById('auth-button').classList.add('authed');
-                fetchCalendarEvents(); setInterval(fetchCalendarEvents, 15*60*1000);
+                fetchCalendarEvents().then(() => zoomFit()); setInterval(fetchCalendarEvents, 15*60*1000);
             },
         });
         gisInited = true;
@@ -514,7 +536,7 @@
 
         const gridCols = `${TIME_COL_W}px repeat(7, 1fr)`;
         const totalMin = (HOUR_END - HOUR_START) * 60;
-        const gridH = totalMin * PX_PER_MIN;
+        const gridH = totalMin * pxPerMin;
 
         // ── Day footers ──
         const df = document.getElementById('day-footers');
@@ -563,14 +585,14 @@
         tc.className = 'time-col'; tc.style.position = 'relative';
 
         for (let h = HOUR_START; h < HOUR_END; h++) {
-            const yH = (h - HOUR_START) * 60 * PX_PER_MIN;
+            const yH = (h - HOUR_START) * 60 * pxPerMin;
 
             const lbl = document.createElement('div');
             lbl.className = 'time-mark'; lbl.style.top = yH + 'px';
             lbl.innerHTML = `<span class="time-mark-label on-hour">${String(h).padStart(2,'0')}:00</span>`;
             tc.appendChild(lbl);
 
-            const y30 = yH + 30 * PX_PER_MIN;
+            const y30 = yH + 30 * pxPerMin;
             const lbl30 = document.createElement('div');
             lbl30.className = 'time-mark'; lbl30.style.top = y30 + 'px';
             lbl30.innerHTML = `<span class="time-mark-label">${String(h).padStart(2,'0')}:30</span>`;
@@ -579,7 +601,7 @@
             [15, 45].forEach(m => {
                 const dot = document.createElement('div');
                 dot.className = 'time-dot';
-                dot.style.top = (yH + m * PX_PER_MIN) + 'px';
+                dot.style.top = (yH + m * pxPerMin) + 'px';
                 tc.appendChild(dot);
             });
         }
@@ -594,12 +616,12 @@
 
             // Grid lines
             for (let h = HOUR_START; h <= HOUR_END; h++) {
-                const y = (h - HOUR_START) * 60 * PX_PER_MIN;
+                const y = (h - HOUR_START) * 60 * pxPerMin;
                 const ln = document.createElement('div'); ln.className = 'grid-line-hour';
                 ln.style.top = y + 'px'; lane.appendChild(ln);
                 if (h < HOUR_END) {
                     const ln2 = document.createElement('div'); ln2.className = 'grid-line-half';
-                    ln2.style.top = (y + 30 * PX_PER_MIN) + 'px'; lane.appendChild(ln2);
+                    ln2.style.top = (y + 30 * pxPerMin) + 'px'; lane.appendChild(ln2);
                 }
             }
 
@@ -631,8 +653,8 @@
             });
 
             items.forEach(({ ev, es, ee, sm, em, col, totalCols }) => {
-                const top = (sm - HOUR_START * 60) * PX_PER_MIN;
-                const h = (em - sm) * PX_PER_MIN;
+                const top = (sm - HOUR_START * 60) * pxPerMin;
+                const h = (em - sm) * pxPerMin;
                 const wPct = 100 / totalCols;
                 const lPct = col * wPct;
                 const isSmall = h < 36;
@@ -661,7 +683,7 @@
             // Now line
             if (date.toDateString() === today.toDateString()) {
                 const now = new Date(), nm = minOfDay(now);
-                const nt = (nm - HOUR_START * 60) * PX_PER_MIN;
+                const nt = (nm - HOUR_START * 60) * pxPerMin;
                 if (nt >= 0 && nt <= gridH) {
                     const nl = document.createElement('div'); nl.className = 'now-line';
                     nl.style.top = nt + 'px'; lane.appendChild(nl);
@@ -673,21 +695,53 @@
         // Scroll to current time
         const sc = document.getElementById('timetable-scroll');
         const now = new Date();
-        const nowTop = (minOfDay(now) - HOUR_START * 60) * PX_PER_MIN;
+        const nowTop = (minOfDay(now) - HOUR_START * 60) * pxPerMin;
         sc.scrollTop = Math.max(0, nowTop - 100);
     }
 
     let lastEvents = [];
     const _rc = renderCalendar;
     renderCalendar = function(ev) { lastEvents = ev; _rc(ev); };
-    renderCalendar([]);
+
+    // Default to fit-to-screen
+    requestAnimationFrame(() => {
+        const sc = document.getElementById('timetable-scroll');
+        if (sc.clientHeight > 0) {
+            pxPerMin = sc.clientHeight / ((HOUR_END - HOUR_START) * 60);
+        }
+        renderCalendar([]);
+    });
+
     window.addEventListener('resize', () => renderCalendar(lastEvents));
+
+    // ── Zoom controls ──
+    function zoomWithCenter(fn) {
+        const sc = document.getElementById('timetable-scroll');
+        const centerY = sc.scrollTop + sc.clientHeight / 2;
+        const centerMin = HOUR_START * 60 + centerY / pxPerMin;
+        fn();
+        const newY = (centerMin - HOUR_START * 60) * pxPerMin;
+        renderCalendar(lastEvents);
+        sc.scrollTop = newY - sc.clientHeight / 2;
+    }
+    function zoomIn() {
+        zoomWithCenter(() => { pxPerMin = Math.min(4.0, pxPerMin * 1.3); });
+    }
+    function zoomOut() {
+        zoomWithCenter(() => { pxPerMin = Math.max(0.3, pxPerMin / 1.3); });
+    }
+    function zoomFit() {
+        const sc = document.getElementById('timetable-scroll');
+        pxPerMin = sc.clientHeight / ((HOUR_END - HOUR_START) * 60);
+        renderCalendar(lastEvents);
+        sc.scrollTop = 0;
+    }
 
     setInterval(() => {
         const nl = document.querySelector('.now-line');
         if (nl) {
             const n = new Date();
-            nl.style.top = ((minOfDay(n) - HOUR_START * 60) * PX_PER_MIN) + 'px';
+            nl.style.top = ((minOfDay(n) - HOUR_START * 60) * pxPerMin) + 'px';
         }
     }, 60000);
 
@@ -767,7 +821,7 @@
     let dragState = null;
 
     function snapTo15(min) { return Math.round(min / 15) * 15; }
-    function yToMin(y) { return HOUR_START * 60 + y / PX_PER_MIN; }
+    function yToMin(y) { return HOUR_START * 60 + y / pxPerMin; }
     function minToTimeStr(m) {
         const h = Math.floor(m / 60), mm = m % 60;
         return `${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
@@ -827,9 +881,9 @@
 
             const preview = document.createElement('div');
             preview.className = 'drag-preview';
-            const topPx = (startMin - HOUR_START * 60) * PX_PER_MIN;
+            const topPx = (startMin - HOUR_START * 60) * pxPerMin;
             preview.style.top = topPx + 'px';
-            preview.style.height = (15 * PX_PER_MIN) + 'px';
+            preview.style.height = (15 * pxPerMin) + 'px';
             lane.appendChild(preview);
 
             dragState = { lane, preview, dayIndex, startMin, currentMin: startMin + 15 };
@@ -880,7 +934,7 @@
                         const y = getLaneY(targetLane, e.clientY) - evDragState.offsetY;
                         let newStartMin = snapTo15(yToMin(y));
                         newStartMin = Math.max(HOUR_START * 60, Math.min(HOUR_END * 60 - evDragState.duration, newStartMin));
-                        const topPx = (newStartMin - HOUR_START * 60) * PX_PER_MIN;
+                        const topPx = (newStartMin - HOUR_START * 60) * pxPerMin;
                         evDragState.ghost.style.top = topPx + 'px';
                         evDragState.ghost.style.left = '2px';
                         evDragState.ghost.style.right = '2px';
@@ -899,8 +953,8 @@
             endMin = Math.max(dragState.startMin + 15, Math.min(HOUR_END * 60, endMin));
             dragState.currentMin = endMin;
 
-            const top = (dragState.startMin - HOUR_START * 60) * PX_PER_MIN;
-            const h = (endMin - dragState.startMin) * PX_PER_MIN;
+            const top = (dragState.startMin - HOUR_START * 60) * pxPerMin;
+            const h = (endMin - dragState.startMin) * pxPerMin;
             dragState.preview.style.top = top + 'px';
             dragState.preview.style.height = h + 'px';
         });
