@@ -5,437 +5,294 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ダッシュボード</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700;900&family=Orbitron:wght@700;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Orbitron:wght@700;900&display=swap');
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         :root {
-            --red: #cc0000;
-            --red-bright: #ff1a1a;
-            --bg: #08080c;
-            --panel: #0e0e14;
-            --panel-light: #14141e;
-            --border: #1a1a28;
+            --accent: #cc2233;
+            --accent-dim: #882233;
+            --blue: #1a3a5c;
+            --blue-light: #2a5080;
+            --silver: #8a9aad;
+            --silver-dim: #556070;
+            --text: #c0c8d0;
+            --text-dim: #505a68;
+            --bg: #060810;
+            --panel: #0a0e16;
+            --panel-light: #111822;
+            --border: #161e2a;
+            --event-bg: #141e2c;
+            --event-border: #1e2e42;
         }
 
         body {
             background: var(--bg);
-            color: #fff;
+            color: var(--text);
             font-family: 'Noto Sans JP', sans-serif;
             font-weight: 700;
             height: 100vh;
             overflow: hidden;
             display: grid;
-            grid-template-columns: 280px 1fr;
+            grid-template-columns: 240px 1fr;
             grid-template-rows: 1fr auto;
         }
 
         /* ====== Scan line ====== */
         .scan-line {
-            position: fixed;
-            left: 0; right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.04), transparent);
-            box-shadow: none;
-            z-index: 100;
-            pointer-events: none;
-            animation: scan 6s linear infinite;
+            position: fixed; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.025), transparent);
+            z-index: 100; pointer-events: none;
+            animation: scan 8s linear infinite;
         }
         @keyframes scan {
-            0% { top: -2px; opacity: 0; }
-            5% { opacity: 1; }
-            95% { opacity: 1; }
-            100% { top: 100vh; opacity: 0; }
+            0% { top: -2px; opacity: 0; } 5% { opacity: 1; } 95% { opacity: 1; } 100% { top: 100vh; opacity: 0; }
         }
 
-        /* ====== Bottom Clock Bar ====== */
+        /* ====== Clock Bar ====== */
         #clock-bar {
-            grid-column: 1 / -1;
-            grid-row: 2;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 24px;
-            height: 72px;
-            background: var(--panel);
-            border-top: 1px solid #1c1c28;
-            position: relative;
-            overflow: hidden;
-            z-index: 2;
+            grid-column: 1 / -1; grid-row: 2;
+            display: flex; align-items: center; justify-content: center;
+            padding: 0 24px; height: 52px;
+            background: var(--panel); border-top: 1px solid var(--border);
+            position: relative; z-index: 2;
         }
-
         #clock-time {
-            font-family: 'Orbitron', monospace;
-            font-size: 3rem;
-            font-weight: 900;
-            color: #fff;
-            text-shadow: 2px 2px 0 var(--red);
+            font-family: 'Orbitron', monospace; font-size: 2rem; font-weight: 900;
+            color: #d0d6de; text-shadow: 1px 1px 0 rgba(26,58,92,0.5);
             letter-spacing: 0.06em;
-            transform: skewX(-3deg);
-            animation: clock-glitch 8s ease-in-out infinite;
         }
-
         #clock-sec {
-            font-family: 'Orbitron', monospace;
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: #2a2a2a;
-            margin-left: 3px;
-            transform: skewX(-3deg);
-            align-self: flex-end;
-            margin-bottom: 8px;
-            width: 2.5em;
-            display: inline-block;
+            font-family: 'Orbitron', monospace; font-size: 0.6rem; font-weight: 700;
+            color: var(--silver-dim); margin-left: 2px;
+            align-self: flex-end; margin-bottom: 6px; width: 2em; display: inline-block;
         }
-
-        @keyframes clock-glitch {
-            0%, 93%, 100% { transform: skewX(-3deg); filter: none; }
-            94% { transform: skewX(-3deg) translate(2px, -1px); filter: hue-rotate(90deg); }
-            95% { transform: skewX(-3deg) translate(-2px, 1px); filter: hue-rotate(-90deg); }
-            96% { transform: skewX(-3deg); filter: none; }
-        }
-
-        .clock-sep {
-            width: 1px;
-            height: 28px;
-            background: #333;
-            margin: 0 20px;
-            transform: skewX(-12deg);
-        }
-
+        .clock-sep { width: 1px; height: 18px; background: var(--border); margin: 0 16px; transform: skewX(-12deg); }
         #clock-date {
-            font-family: 'Orbitron', monospace;
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: #555;
-            letter-spacing: 0.15em;
-            transform: skewX(-3deg);
+            font-family: 'Orbitron', monospace; font-size: 0.85rem; font-weight: 700;
+            color: var(--silver-dim); letter-spacing: 0.12em;
         }
-
         #clock-weekday {
-            font-size: 1.3rem;
-            font-weight: 900;
-            color: var(--red);
-            margin-left: 16px;
-            letter-spacing: 0.2em;
-            transform: skewX(-3deg);
+            font-size: 0.9rem; font-weight: 900; color: var(--silver);
+            margin-left: 12px; letter-spacing: 0.15em;
         }
-
         #auth-button {
-            position: absolute;
-            right: 24px;
-            background: transparent;
-            color: #555;
-            border: 1px solid #333;
-            padding: 6px 18px;
-            cursor: pointer;
-            font-size: 0.7rem;
-            font-family: 'Orbitron', monospace;
-            font-weight: 700;
-            letter-spacing: 0.1em;
-            clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+            position: absolute; right: 24px; background: transparent;
+            color: var(--silver-dim); border: 1px solid var(--border);
+            padding: 5px 16px; cursor: pointer; font-size: 0.55rem;
+            font-family: 'Orbitron', monospace; font-weight: 700; letter-spacing: 0.1em;
             transition: all 0.15s;
         }
-        #auth-button:hover {
-            background: #222;
-            color: #ccc;
-        }
-        #auth-button.authed {
-            border-color: #333;
-            color: #444;
-            cursor: default;
-        }
+        #auth-button:hover { background: var(--panel-light); color: var(--silver); }
+        #auth-button.authed { color: var(--text-dim); cursor: default; }
 
-        /* ====== Sidebar (Weather only) ====== */
+        /* ====== Sidebar ====== */
         #sidebar {
-            grid-column: 1;
-            grid-row: 1;
-            background: var(--panel);
-            border-right: 1px solid #1c1c28;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            overflow: hidden;
-            z-index: 1;
+            grid-column: 1; grid-row: 1;
+            background: var(--panel); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            position: relative; overflow: hidden; z-index: 1;
         }
-
-        #sidebar::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: repeating-linear-gradient(
-                -45deg,
-                transparent 0 40px,
-                rgba(180, 0, 0, 0.03) 40px 42px
-            );
-            pointer-events: none;
-        }
-
         #sidebar > * { position: relative; z-index: 1; }
+        .sidebar-divider { height: 1px; background: var(--border); flex-shrink: 0; }
 
-        .sidebar-divider {
-            height: 1px;
-            background: #1c1c28;
-            flex-shrink: 0;
-        }
-
-        /* ====== Weather ====== */
-        .weather-block {
-            padding: 14px 16px;
-            flex: 1;
-            overflow-y: auto;
-            min-height: 0;
-        }
-
+        .weather-block { padding: 12px 14px; flex: 1; overflow-y: auto; min-height: 0; }
         .weather-block h3 {
-            font-family: 'Orbitron', monospace;
-            font-size: 0.72rem;
-            font-weight: 900;
-            color: var(--red);
-            letter-spacing: 0.2em;
-            margin-bottom: 10px;
-            padding-bottom: 6px;
-            border-bottom: 1px solid #1c1c28;
-            transform: skewX(-3deg);
+            font-family: 'Orbitron', monospace; font-size: 0.6rem; font-weight: 900;
+            color: var(--silver-dim); letter-spacing: 0.18em;
+            margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid var(--border);
         }
-
+        .weather-block h3 .la { color: var(--accent-dim); }
         .weather-row {
-            display: grid;
-            grid-template-columns: 62px 26px 1fr auto;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 0;
-            border-bottom: 1px solid #111;
-            font-size: 0.82rem;
+            display: grid; grid-template-columns: 56px 22px 1fr auto;
+            align-items: center; gap: 4px; padding: 4px 0;
+            border-bottom: 1px solid #0c1018; font-size: 0.74rem;
         }
-
         .weather-row.today-row {
-            background: rgba(180, 0, 0, 0.1);
-            border-left: 3px solid var(--red);
-            padding-left: 6px;
-            margin-left: -6px;
+            background: rgba(26,58,92,0.12); border-left: 2px solid var(--blue-light);
+            padding-left: 5px; margin-left: -5px;
         }
+        .weather-row-date { color: var(--text-dim); font-size: 0.68rem; font-weight: 900; }
+        .weather-row.today-row .weather-row-date { color: var(--silver); }
+        .weather-row-icon { font-size: 0.95rem; }
+        .weather-row-temp { font-weight: 900; font-size: 0.74rem; }
+        .wr-high { color: var(--accent); }
+        .wr-low { color: var(--blue-light); }
+        .weather-row-pop { color: var(--blue-light); font-size: 0.64rem; text-align: right; font-weight: 900; }
+        .weather-loading { color: var(--text-dim); font-size: 0.68rem; padding: 6px 0; font-family: 'Orbitron', monospace; }
 
-        .weather-row-date {
-            color: #888;
-            font-size: 0.75rem;
-            font-weight: 900;
-        }
-        .weather-row.today-row .weather-row-date { color: var(--red-bright); }
-
-        .weather-row-icon { font-size: 1.1rem; }
-
-        .weather-row-temp { font-weight: 900; font-size: 0.82rem; }
-        .wr-high { color: #ff4444; }
-        .wr-low { color: #5588cc; }
-
-        .weather-row-pop {
-            color: #5577aa;
-            font-size: 0.72rem;
-            text-align: right;
-            font-weight: 900;
-        }
-
-        .weather-loading {
-            color: #333;
-            font-size: 0.8rem;
-            padding: 8px 0;
-            font-family: 'Orbitron', monospace;
-        }
-
-        /* ====== Main (Calendar) ====== */
+        /* ====== Main ====== */
         #main {
-            grid-column: 2;
-            grid-row: 1;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            position: relative;
+            grid-column: 2; grid-row: 1;
+            display: flex; flex-direction: column; overflow: hidden; position: relative;
         }
-
-        #main::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image:
-                linear-gradient(rgba(255, 0, 0, 0.015) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 0, 0, 0.015) 1px, transparent 1px);
-            background-size: 40px 40px;
-            pointer-events: none;
-        }
-
         #main > * { position: relative; z-index: 1; }
 
-        /* ====== Calendar header ====== */
-        #calendar-title {
-            display: flex;
-            align-items: center;
-            padding: 8px 20px;
-            border-bottom: 1px solid var(--border);
-            flex-shrink: 0;
+        /* Day column headers */
+        #day-headers {
+            display: grid; flex-shrink: 0;
+            border-bottom: 2px solid var(--border);
             background: var(--panel);
         }
-
-        #calendar-title h2 {
-            font-family: 'Orbitron', monospace;
-            font-size: 0.8rem;
-            font-weight: 900;
-            color: #444;
-            letter-spacing: 0.2em;
-            transform: skewX(-3deg);
+        .dh-spacer { /* time label column spacer */ }
+        .dh {
+            text-align: center; padding: 8px 4px;
+            border-left: 1px solid var(--border);
         }
-        #calendar-title h2 .accent { color: var(--red); }
+        .dh-dow {
+            font-family: 'Orbitron', monospace; font-weight: 900;
+            color: var(--text-dim); font-size: 0.6rem; letter-spacing: 0.15em;
+        }
+        .dh-num {
+            font-family: 'Orbitron', monospace; font-weight: 900;
+            font-size: 1.4rem; color: #2e3844; line-height: 1.15;
+        }
+        .dh.today { background: var(--blue); }
+        .dh.today .dh-dow { color: rgba(200,210,220,0.6); }
+        .dh.today .dh-num { color: #c8d0d8; }
+        .dh.sat .dh-dow, .dh.sat .dh-num { color: var(--blue-light); }
+        .dh.sun .dh-dow, .dh.sun .dh-num { color: var(--accent-dim); }
 
-        /* ====== Calendar grid ====== */
-        #calendar-scroll {
-            flex: 1;
-            overflow: auto;
-            display: flex;
-            justify-content: center;
-            min-height: 0;
+        /* All-day strip */
+        #allday-strip {
+            display: none; flex-shrink: 0;
+            border-bottom: 1px solid var(--border);
+            background: var(--panel);
+        }
+        .ad-cell { border-left: 1px solid var(--border); padding: 3px 4px; }
+        .ad-ev {
+            background: var(--event-bg); border: 1px solid var(--event-border);
+            padding: 2px 6px; margin-bottom: 2px; color: var(--silver);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            font-size: 0.68rem; text-align: center;
         }
 
-        #calendar-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 140px);
-            min-height: 0;
-            height: 100%;
+        /* ====== Timetable ====== */
+        #timetable-scroll {
+            flex: 1; overflow-y: auto; overflow-x: hidden; min-height: 0;
+        }
+        #timetable {
+            display: grid; position: relative;
         }
 
-        .day-column {
-            display: flex;
-            flex-direction: column;
-            min-height: 0;
-            border-right: 1px solid var(--border);
+        /* Time column */
+        .time-col { position: relative; }
+        .time-mark {
+            position: absolute; width: 100%; display: flex; align-items: center;
+            transform: translateY(-50%);
         }
-        .day-column:last-child { border-right: none; }
+        .time-mark-label {
+            font-family: 'Orbitron', monospace; font-size: 0.55rem; font-weight: 900;
+            color: #2a3444; padding-right: 6px; white-space: nowrap; text-align: right;
+            width: 100%;
+        }
+        .time-mark-label.on-hour { color: #3a4858; }
 
-        .day-header {
+        /* Dot markers between hours */
+        .time-dot {
+            position: absolute; right: 3px; width: 3px; height: 3px;
+            background: #1e2836; border-radius: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* Grid lines */
+        .grid-line-hour {
+            position: absolute; left: 0; right: 0; height: 1px;
+            background: var(--border); pointer-events: none; z-index: 0;
+        }
+        .grid-line-half {
+            position: absolute; left: 0; right: 0; height: 1px;
+            background: #0e1520; pointer-events: none; z-index: 0;
+        }
+
+        /* Day lane */
+        .day-lane {
+            position: relative; border-left: 1px solid var(--border);
+        }
+
+        /* ====== Event blocks (timetable style) ====== */
+        .ev-block {
+            position: absolute;
+            background: var(--event-bg);
+            border: 1px solid var(--event-border);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
             text-align: center;
-            padding: 10px 4px;
-            border-bottom: 1px solid var(--border);
-            flex-shrink: 0;
-            background: var(--panel);
-        }
-
-        .day-header-weekday {
-            font-family: 'Orbitron', monospace;
-            font-weight: 700;
-            color: #444;
-            font-size: 0.6rem;
-            letter-spacing: 0.15em;
-        }
-
-        .day-header-date {
-            font-family: 'Orbitron', monospace;
-            font-weight: 900;
-            font-size: 1.8rem;
-            color: #333;
-            line-height: 1.2;
-        }
-
-        .day-header.today {
-            background: var(--red);
-            animation: pulse-bg 2s ease-in-out infinite;
-        }
-        .day-header.today .day-header-weekday { color: rgba(255,255,255,0.7); }
-        .day-header.today .day-header-date {
-            color: #fff;
-            text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
-        }
-
-        @keyframes pulse-bg {
-            0%, 100% { background: var(--red); }
-            50% { background: var(--red-bright); }
-        }
-
-        .day-header.saturday .day-header-weekday,
-        .day-header.saturday .day-header-date { color: #4477bb; }
-        .day-header.sunday .day-header-weekday,
-        .day-header.sunday .day-header-date { color: #bb3333; }
-
-        .day-events {
-            flex: 1;
-            padding: 6px 5px;
-            overflow-y: auto;
-            font-size: 0.78rem;
-            background: var(--bg);
-        }
-
-        .event-item {
-            background: var(--panel-light);
-            border-left: 3px solid var(--red);
-            padding: 5px 8px;
-            margin-bottom: 4px;
-            line-height: 1.3;
-        }
-        .event-item.allday {
-            border-left-color: var(--red-bright);
-            background: rgba(180, 0, 0, 0.08);
-        }
-
-        .event-time {
-            font-family: 'Orbitron', monospace;
-            color: var(--red);
-            font-size: 0.62rem;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-        }
-
-        .event-title {
-            color: #ccc;
+            padding: 4px 5px;
             overflow: hidden;
-            text-overflow: ellipsis;
+            z-index: 2;
+            cursor: default;
+            transition: background 0.12s;
+        }
+        .ev-block:hover {
+            background: #1a2a3c;
+            border-color: var(--blue-light);
+            z-index: 5;
+        }
+        .ev-block .ev-name {
+            font-weight: 900; font-size: 0.78rem;
+            color: #d0d8e0;
+            line-height: 1.2;
+            overflow: hidden; text-overflow: ellipsis;
+            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+            word-break: break-word;
+        }
+        .ev-block .ev-span {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.5rem; font-weight: 700;
+            color: var(--text-dim); letter-spacing: 0.03em;
+            margin-top: 2px; white-space: nowrap;
+        }
+        /* Small events: single line */
+        .ev-block.ev-sm .ev-name {
+            font-size: 0.68rem; -webkit-line-clamp: 1;
             white-space: nowrap;
-            margin-top: 1px;
+        }
+        .ev-block.ev-sm .ev-span { display: none; }
+
+        /* Now line */
+        .now-line {
+            position: absolute; left: 0; right: 0; height: 2px;
+            background: var(--accent); z-index: 10; pointer-events: none;
+        }
+        .now-line::before {
+            content: ''; position: absolute; left: -4px; top: -3px;
+            width: 8px; height: 8px; background: var(--accent); border-radius: 50%;
         }
 
-        /* ====== Scrollbar ====== */
-        ::-webkit-scrollbar { width: 2px; height: 2px; }
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 3px; height: 3px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #333; }
+        ::-webkit-scrollbar-thumb { background: #1a2230; }
     </style>
 </head>
 <body>
-
     <div class="scan-line"></div>
 
-    <!-- Sidebar: Weather -->
     <aside id="sidebar">
         <div class="weather-block">
-            <h3>// TOKYO</h3>
-            <div id="weather-tokyo-rows">
-                <span class="weather-loading">LOADING...</span>
-            </div>
+            <h3><span class="la">//</span> TOKYO</h3>
+            <div id="weather-tokyo-rows"><span class="weather-loading">LOADING...</span></div>
         </div>
-
         <div class="sidebar-divider"></div>
-
         <div class="weather-block">
-            <h3>// KISARAZU</h3>
-            <div id="weather-kisarazu-rows">
-                <span class="weather-loading">LOADING...</span>
-            </div>
+            <h3><span class="la">//</span> KISARAZU</h3>
+            <div id="weather-kisarazu-rows"><span class="weather-loading">LOADING...</span></div>
         </div>
     </aside>
 
-    <!-- Main: Calendar -->
     <div id="main">
-        <div id="calendar-title">
-            <h2><span class="accent">//</span> WEEKLY SCHEDULE</h2>
-        </div>
-        <div id="calendar-scroll">
-            <div id="calendar-grid"></div>
+        <div id="day-headers"></div>
+        <div id="allday-strip"></div>
+        <div id="timetable-scroll">
+            <div id="timetable"></div>
         </div>
     </div>
 
-    <!-- Bottom: Clock bar -->
     <div id="clock-bar">
-        <span id="clock-time">--:--</span>
-        <span id="clock-sec">:--</span>
+        <span id="clock-time">--:--</span><span id="clock-sec">:--</span>
         <div class="clock-sep"></div>
-        <span id="clock-date">----.--.--</span>
-        <span id="clock-weekday">---</span>
+        <span id="clock-date">----.--.--</span><span id="clock-weekday">---</span>
         <button id="auth-button" onclick="handleAuth()">SIGN IN</button>
     </div>
 
@@ -444,313 +301,327 @@
     <script>
     const CLIENT_ID = '985674883299-p3v99nj3io9a8rti0foho0v0nd6d3297.apps.googleusercontent.com';
     const SCOPES = 'https://www.googleapis.com/auth/calendar.readonly';
+    const WKEN = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
 
-    const WEEKDAYS_JP = ['日', '月', '火', '水', '木', '金', '土'];
-    const WEEKDAYS_EN = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+    const HOUR_START = 7;
+    const HOUR_END = 24;
+    const PX_PER_MIN = 1.2; // pixels per minute — controls density
+    const TIME_COL_W = 48;
 
-    // =============================================
-    // Clock
-    // =============================================
+    // ── Clock ──
     function updateClock() {
-        const now = new Date();
-        const h = String(now.getHours()).padStart(2, '0');
-        const m = String(now.getMinutes()).padStart(2, '0');
-        const s = String(now.getSeconds()).padStart(2, '0');
-        document.getElementById('clock-time').textContent = `${h}:${m}`;
-        document.getElementById('clock-sec').textContent = `:${s}`;
-
-        const y = now.getFullYear();
-        const mo = String(now.getMonth() + 1).padStart(2, '0');
-        const d = String(now.getDate()).padStart(2, '0');
-        document.getElementById('clock-date').textContent = `${y}.${mo}.${d}`;
-        const DAYS_FULL = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
-        document.getElementById('clock-weekday').textContent = DAYS_FULL[now.getDay()];
+        const n = new Date();
+        document.getElementById('clock-time').textContent =
+            `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+        document.getElementById('clock-sec').textContent =
+            `:${String(n.getSeconds()).padStart(2,'0')}`;
+        document.getElementById('clock-date').textContent =
+            `${n.getFullYear()}.${String(n.getMonth()+1).padStart(2,'0')}.${String(n.getDate()).padStart(2,'0')}`;
+        document.getElementById('clock-weekday').textContent =
+            ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][n.getDay()];
     }
-    setInterval(updateClock, 1000);
-    updateClock();
+    setInterval(updateClock, 1000); updateClock();
 
-    // =============================================
-    // Google Calendar
-    // =============================================
-    let tokenClient;
-    let gapiInited = false;
-    let gisInited = false;
-
+    // ── Google Calendar ──
+    let tokenClient, gapiInited = false, gisInited = false;
     function gapiLoaded() {
         gapi.load('client', async () => {
-            await gapi.client.init({
-                discoveryDocs: ['https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest'],
-            });
+            await gapi.client.init({ discoveryDocs: ['https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest'] });
             gapiInited = true;
         });
     }
-
     function gisLoaded() {
         tokenClient = google.accounts.oauth2.initTokenClient({
-            client_id: CLIENT_ID,
-            scope: SCOPES,
-            callback: (response) => {
-                if (response.error) { console.error('Auth error:', response); return; }
-                const btn = document.getElementById('auth-button');
-                btn.textContent = 'AUTHORIZED';
-                btn.classList.add('authed');
-                fetchCalendarEvents();
-                setInterval(fetchCalendarEvents, 15 * 60 * 1000);
+            client_id: CLIENT_ID, scope: SCOPES,
+            callback: (r) => {
+                if (r.error) return;
+                document.getElementById('auth-button').textContent = 'AUTHORIZED';
+                document.getElementById('auth-button').classList.add('authed');
+                fetchCalendarEvents(); setInterval(fetchCalendarEvents, 15*60*1000);
             },
         });
         gisInited = true;
     }
-
     function handleAuth() {
-        if (!gapiInited || !gisInited) { alert('Loading Google API...'); return; }
+        if (!gapiInited || !gisInited) { alert('Loading...'); return; }
         tokenClient.requestAccessToken({ prompt: '' });
     }
+    (function w1(){ if(typeof gapi!=='undefined')gapiLoaded();else setTimeout(w1,200);})();
+    (function w2(){ if(typeof google!=='undefined'&&google.accounts)gisLoaded();else setTimeout(w2,200);})();
 
-    (function waitForGapi() {
-        if (typeof gapi !== 'undefined') gapiLoaded();
-        else setTimeout(waitForGapi, 200);
-    })();
-    (function waitForGis() {
-        if (typeof google !== 'undefined' && google.accounts) gisLoaded();
-        else setTimeout(waitForGis, 200);
-    })();
-
-    function getWeekRange() {
-        const now = new Date();
-        const day = now.getDay();
-        const off = day === 0 ? -6 : 1 - day;
-        const mon = new Date(now); mon.setDate(now.getDate() + off); mon.setHours(0,0,0,0);
-        const sun = new Date(mon); sun.setDate(mon.getDate() + 6); sun.setHours(23,59,59,999);
-        return { monday: mon, sunday: sun };
+    function get7DayRange() {
+        const s = new Date(); s.setHours(0,0,0,0);
+        const e = new Date(s); e.setDate(s.getDate()+6); e.setHours(23,59,59,999);
+        return { start: s, end: e };
     }
 
     async function fetchCalendarEvents() {
-        const { monday, sunday } = getWeekRange();
+        const { start, end } = get7DayRange();
         try {
             const res = await gapi.client.calendar.events.list({
-                calendarId: 'primary',
-                timeMin: monday.toISOString(),
-                timeMax: sunday.toISOString(),
-                singleEvents: true,
-                orderBy: 'startTime',
-                maxResults: 200,
+                calendarId: 'primary', timeMin: start.toISOString(), timeMax: end.toISOString(),
+                singleEvents: true, orderBy: 'startTime', maxResults: 200,
             });
             renderCalendar(res.result.items || []);
-        } catch (err) { console.error('Calendar fetch error:', err); }
+        } catch(e) { console.error(e); }
     }
 
+    function minOfDay(d) { return d.getHours() * 60 + d.getMinutes(); }
+    function fmtTime(d) { return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+    function escapeHtml(s) { const e = document.createElement('span'); e.textContent = s; return e.innerHTML; }
+
     function renderCalendar(events) {
-        const grid = document.getElementById('calendar-grid');
-        const { monday } = getWeekRange();
+        const { start } = get7DayRange();
         const today = new Date(); today.setHours(0,0,0,0);
 
         const days = [];
         for (let i = 0; i < 7; i++) {
-            const d = new Date(monday); d.setDate(monday.getDate() + i);
-            days.push({ date: d, events: [] });
+            const d = new Date(start); d.setDate(start.getDate()+i);
+            days.push({ date: d, allday: [], timed: [] });
         }
 
         events.forEach(ev => {
-            const start = new Date(ev.start.dateTime || ev.start.date);
-            const end = new Date(ev.end.dateTime || ev.end.date);
-            const isAllDay = !ev.start.dateTime;
+            const es = new Date(ev.start.dateTime || ev.start.date);
+            const ee = new Date(ev.end.dateTime || ev.end.date);
+            const isAll = !ev.start.dateTime;
             days.forEach(day => {
                 const ds = new Date(day.date); ds.setHours(0,0,0,0);
                 const de = new Date(ds); de.setHours(23,59,59,999);
-                const es = new Date(start), ee = new Date(end);
-                if (isAllDay) ee.setDate(ee.getDate() - 1);
-                if (es <= de && ee >= ds) day.events.push(ev);
+                const s = new Date(es), e = new Date(ee);
+                if (isAll) e.setDate(e.getDate()-1);
+                if (s <= de && e >= ds) { if (isAll) day.allday.push(ev); else day.timed.push(ev); }
             });
         });
 
-        grid.innerHTML = '';
+        const gridCols = `${TIME_COL_W}px repeat(7, 1fr)`;
+        const totalMin = (HOUR_END - HOUR_START) * 60;
+        const gridH = totalMin * PX_PER_MIN;
 
-        days.forEach(({ date, events: dayEvents }) => {
-            const dow = date.getDay();
-            const isToday = date.toDateString() === today.toDateString();
-
-            const col = document.createElement('div');
-            col.className = 'day-column';
-
-            const header = document.createElement('div');
-            header.className = 'day-header';
-            if (isToday) header.classList.add('today');
-            else if (dow === 6) header.classList.add('saturday');
-            else if (dow === 0) header.classList.add('sunday');
-
-            header.innerHTML =
-                `<div class="day-header-weekday">${WEEKDAYS_EN[dow]}</div>` +
-                `<div class="day-header-date">${date.getDate()}</div>`;
-            col.appendChild(header);
-
-            const evDiv = document.createElement('div');
-            evDiv.className = 'day-events';
-
-            [...dayEvents].sort((a, b) => {
-                const aAD = !a.start.dateTime, bAD = !b.start.dateTime;
-                if (aAD !== bAD) return aAD ? -1 : 1;
-                return new Date(a.start.dateTime || a.start.date) - new Date(b.start.dateTime || b.start.date);
-            }).forEach(ev => {
-                const item = document.createElement('div');
-                const isAllDay = !ev.start.dateTime;
-                item.className = 'event-item' + (isAllDay ? ' allday' : '');
-                let t;
-                if (isAllDay) { t = 'ALL DAY'; }
-                else { const s = new Date(ev.start.dateTime); t = `${String(s.getHours()).padStart(2,'0')}:${String(s.getMinutes()).padStart(2,'0')}`; }
-                item.innerHTML =
-                    `<div class="event-time">${t}</div>` +
-                    `<div class="event-title">${escapeHtml(ev.summary || 'Untitled')}</div>`;
-                evDiv.appendChild(item);
-            });
-
-            col.appendChild(evDiv);
-            grid.appendChild(col);
+        // ── Day headers ──
+        const dh = document.getElementById('day-headers');
+        dh.style.gridTemplateColumns = gridCols;
+        dh.innerHTML = '<div class="dh-spacer"></div>';
+        days.forEach(({ date }) => {
+            const dow = date.getDay(), isT = date.toDateString() === today.toDateString();
+            const el = document.createElement('div'); el.className = 'dh';
+            if (isT) el.classList.add('today');
+            else if (dow === 6) el.classList.add('sat');
+            else if (dow === 0) el.classList.add('sun');
+            el.innerHTML = `<div class="dh-dow">${WKEN[dow]}</div><div class="dh-num">${date.getDate()}</div>`;
+            dh.appendChild(el);
         });
-    }
 
-    function escapeHtml(s) { const e = document.createElement('span'); e.textContent = s; return e.innerHTML; }
-
-    renderCalendar([]);
-
-    // =============================================
-    // Weather — JMA
-    // =============================================
-    const WEATHER_ICONS = {
-        100:'☀️',101:'🌤',102:'🌦',103:'🌦',104:'🌨',
-        110:'🌤',111:'🌤',112:'🌦',113:'🌦',114:'🌧',
-        115:'🌨',116:'🌨',117:'🌨',118:'🌦',119:'🌧',
-        120:'🌨',121:'🌨',122:'🌨',123:'☀️',124:'☀️',
-        125:'🌧',126:'🌨',127:'🌨',128:'🌧',130:'☀️',
-        131:'☀️',132:'🌤',140:'🌦',160:'🌨',170:'⛈',181:'🌨',
-        200:'☁️',201:'⛅',202:'🌧',203:'🌧',204:'🌨',
-        205:'🌨',206:'🌧',207:'🌧',208:'⛈',209:'🌧',
-        210:'⛅',211:'⛅',212:'⛅',213:'🌧',214:'🌧',
-        215:'🌨',216:'🌨',217:'⛈',218:'🌧',219:'🌧',
-        220:'🌨',221:'🌨',222:'🌨',223:'☁️',224:'🌧',
-        225:'🌧',226:'🌨',228:'🌧',229:'⛈',230:'☁️',
-        231:'☁️',240:'🌧',250:'🌨',260:'🌨',270:'⛈',281:'🌨',
-        300:'🌧',301:'🌦',302:'🌧',303:'🌨',304:'🌨',
-        306:'🌧',308:'⛈',309:'🌧',311:'🌦',313:'🌧',
-        314:'🌨',315:'🌨',316:'🌧',317:'🌧',320:'🌧',
-        321:'🌧',322:'🌨',323:'🌧',324:'🌧',325:'🌧',
-        326:'🌨',327:'🌨',328:'🌧',329:'🌧',340:'🌨',
-        350:'🌧',361:'🌨',371:'⛈',
-        400:'❄️',401:'🌨',402:'❄️',403:'🌨',405:'❄️',
-        406:'❄️',407:'❄️',409:'🌨',411:'🌨',413:'🌨',
-        414:'🌧',420:'🌨',421:'🌨',422:'🌨',423:'☁️',
-        425:'🌧',426:'🌧',427:'🌧',450:'🌧',
-    };
-
-    function getWeatherIcon(code) { return WEATHER_ICONS[Number(code)] || '🌈'; }
-    function dateKey(d) { return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
-
-    function parseForecast(data, weatherAreaCode, tempAreaIndex) {
-        const result = {};
-        function ensure(d) {
-            const k = dateKey(d);
-            if (!result[k]) result[k] = { date: new Date(d), code: null, pop: null, tempMax: null, tempMin: null };
-            return result[k];
-        }
-
-        const st = data[0];
-        if (st.timeSeries[0]) {
-            const ts = st.timeSeries[0];
-            const area = ts.areas.find(a => a.area.code === weatherAreaCode);
-            if (area && area.weatherCodes) {
-                ts.timeDefines.forEach((td, i) => { const d = new Date(td); d.setHours(0,0,0,0); ensure(d).code = area.weatherCodes[i]; });
-            }
-        }
-        if (st.timeSeries[1]) {
-            const ts = st.timeSeries[1];
-            const area = ts.areas.find(a => a.area.code === weatherAreaCode);
-            if (area && area.pops) {
-                const m = {};
-                ts.timeDefines.forEach((td, i) => { const d = new Date(td); d.setHours(0,0,0,0); const k = dateKey(d); const v = parseInt(area.pops[i],10); if (!isNaN(v)) m[k] = Math.max(m[k]||0, v); });
-                for (const [k, v] of Object.entries(m)) { const e = Object.values(result).find(r => dateKey(r.date) === k); if (e) e.pop = String(v); }
-            }
-        }
-        if (st.timeSeries[2]) {
-            const ts = st.timeSeries[2];
-            const area = ts.areas[Math.min(tempAreaIndex, ts.areas.length - 1)];
-            if (area && area.temps) {
-                ts.timeDefines.forEach((td, i) => {
-                    const f = new Date(td); const d = new Date(f); d.setHours(0,0,0,0);
-                    const v = area.temps[i]; if (!v || v === '') return;
-                    const e = ensure(d);
-                    if (f.getHours() < 12) e.tempMin = v; else e.tempMax = v;
+        // ── All-day strip ──
+        const as = document.getElementById('allday-strip');
+        as.style.gridTemplateColumns = gridCols;
+        const hasAll = days.some(d => d.allday.length > 0);
+        if (hasAll) {
+            as.innerHTML = '<div class="ad-cell" style="display:flex;align-items:center;justify-content:center"><span style="font-family:Orbitron,monospace;font-size:0.42rem;color:#222c38">ALL DAY</span></div>';
+            days.forEach(({ allday }) => {
+                const c = document.createElement('div'); c.className = 'ad-cell';
+                allday.forEach(ev => {
+                    const el = document.createElement('div'); el.className = 'ad-ev';
+                    el.textContent = ev.summary || 'Untitled'; c.appendChild(el);
                 });
-            }
+                as.appendChild(c);
+            });
+            as.style.display = 'grid';
+        } else { as.innerHTML = ''; as.style.display = 'none'; }
+
+        // ── Timetable ──
+        const tt = document.getElementById('timetable');
+        tt.style.gridTemplateColumns = gridCols;
+        tt.style.height = gridH + 'px';
+        tt.innerHTML = '';
+
+        // Time column with labels and dots
+        const tc = document.createElement('div');
+        tc.className = 'time-col'; tc.style.position = 'relative';
+
+        for (let h = HOUR_START; h < HOUR_END; h++) {
+            const yH = (h - HOUR_START) * 60 * PX_PER_MIN;
+
+            // Hour label
+            const lbl = document.createElement('div');
+            lbl.className = 'time-mark'; lbl.style.top = yH + 'px';
+            lbl.innerHTML = `<span class="time-mark-label on-hour">${String(h).padStart(2,'0')}:00</span>`;
+            tc.appendChild(lbl);
+
+            // :30 label
+            const y30 = yH + 30 * PX_PER_MIN;
+            const lbl30 = document.createElement('div');
+            lbl30.className = 'time-mark'; lbl30.style.top = y30 + 'px';
+            lbl30.innerHTML = `<span class="time-mark-label">${String(h).padStart(2,'0')}:30</span>`;
+            tc.appendChild(lbl30);
+
+            // Dot markers at :15 and :45
+            [15, 45].forEach(m => {
+                const dot = document.createElement('div');
+                dot.className = 'time-dot';
+                dot.style.top = (yH + m * PX_PER_MIN) + 'px';
+                tc.appendChild(dot);
+            });
         }
-        if (data[1]) {
-            const wk = data[1];
-            if (wk.timeSeries[0]) {
-                const ts = wk.timeSeries[0];
-                // Weekly forecast may use broader area codes; fall back to first area
-                const area = ts.areas.find(a => a.area.code === weatherAreaCode) || ts.areas[0];
-                if (area) {
-                    ts.timeDefines.forEach((td, i) => {
-                        const d = new Date(td); d.setHours(0,0,0,0); const e = ensure(d);
-                        if (area.weatherCodes && area.weatherCodes[i] && !e.code) e.code = area.weatherCodes[i];
-                        if (area.pops && area.pops[i] && area.pops[i] !== '' && !e.pop) e.pop = area.pops[i];
-                    });
+        tt.appendChild(tc);
+
+        // ── Day lanes ──
+        days.forEach(({ date, timed }, di) => {
+            const lane = document.createElement('div');
+            lane.className = 'day-lane'; lane.style.gridColumn = di + 2; lane.style.gridRow = 1;
+
+            // Grid lines
+            for (let h = HOUR_START; h <= HOUR_END; h++) {
+                const y = (h - HOUR_START) * 60 * PX_PER_MIN;
+                const ln = document.createElement('div'); ln.className = 'grid-line-hour';
+                ln.style.top = y + 'px'; lane.appendChild(ln);
+                if (h < HOUR_END) {
+                    const ln2 = document.createElement('div'); ln2.className = 'grid-line-half';
+                    ln2.style.top = (y + 30 * PX_PER_MIN) + 'px'; lane.appendChild(ln2);
                 }
             }
-            if (wk.timeSeries[1]) {
-                const ts = wk.timeSeries[1];
-                const area = ts.areas[Math.min(tempAreaIndex, ts.areas.length - 1)];
-                if (area) {
-                    ts.timeDefines.forEach((td, i) => {
-                        const d = new Date(td); d.setHours(0,0,0,0); const e = ensure(d);
-                        if (area.tempsMin && area.tempsMin[i] && area.tempsMin[i] !== '' && !e.tempMin) e.tempMin = area.tempsMin[i];
-                        if (area.tempsMax && area.tempsMax[i] && area.tempsMax[i] !== '' && !e.tempMax) e.tempMax = area.tempsMax[i];
-                    });
+
+            // Overlap layout
+            timed.sort((a, b) => new Date(a.start.dateTime) - new Date(b.start.dateTime));
+            const items = timed.map(ev => {
+                const es = new Date(ev.start.dateTime), ee = new Date(ev.end.dateTime);
+                let sm = minOfDay(es), em = minOfDay(ee);
+                if (ee.toDateString() !== es.toDateString()) em = HOUR_END * 60;
+                if (em <= sm) em = sm + 30;
+                return { ev, es, ee, sm, em, col: 0, totalCols: 1 };
+            });
+
+            const groups = [];
+            items.forEach(item => {
+                let placed = false;
+                for (const g of groups) {
+                    if (item.sm < g.end) { g.items.push(item); g.end = Math.max(g.end, item.em); placed = true; break; }
+                }
+                if (!placed) groups.push({ items: [item], end: item.em });
+            });
+            groups.forEach(g => {
+                const c = [];
+                g.items.forEach(it => {
+                    let ci = 0; while (c[ci] && c[ci] > it.sm) ci++;
+                    it.col = ci; c[ci] = it.em;
+                });
+                const tc = c.length; g.items.forEach(it => it.totalCols = tc);
+            });
+
+            items.forEach(({ ev, es, ee, sm, em, col, totalCols }) => {
+                const top = (sm - HOUR_START * 60) * PX_PER_MIN;
+                const h = (em - sm) * PX_PER_MIN;
+                const wPct = 100 / totalCols;
+                const lPct = col * wPct;
+                const isSmall = h < 36;
+
+                const el = document.createElement('div');
+                el.className = 'ev-block' + (isSmall ? ' ev-sm' : '');
+                el.style.top = Math.max(0, top) + 'px';
+                el.style.height = Math.max(22, h) + 'px';
+                el.style.left = `calc(${lPct}% + 2px)`;
+                el.style.width = `calc(${wPct}% - 4px)`;
+
+                const timeRange = `${fmtTime(es)} - ${fmtTime(ee)}`;
+                el.innerHTML =
+                    `<div class="ev-name">${escapeHtml(ev.summary || 'Untitled')}</div>` +
+                    `<div class="ev-span">${timeRange}</div>`;
+                lane.appendChild(el);
+            });
+
+            // Now line
+            if (date.toDateString() === today.toDateString()) {
+                const now = new Date(), nm = minOfDay(now);
+                const nt = (nm - HOUR_START * 60) * PX_PER_MIN;
+                if (nt >= 0 && nt <= gridH) {
+                    const nl = document.createElement('div'); nl.className = 'now-line';
+                    nl.style.top = nt + 'px'; lane.appendChild(nl);
                 }
             }
-        }
-        return Object.values(result).filter(d => d.code).sort((a, b) => a.date - b.date);
+            tt.appendChild(lane);
+        });
+
+        // Scroll to current time
+        const sc = document.getElementById('timetable-scroll');
+        const now = new Date();
+        const nowTop = (minOfDay(now) - HOUR_START * 60) * PX_PER_MIN;
+        sc.scrollTop = Math.max(0, nowTop - 100);
     }
 
-    function renderWeatherRows(containerId, days) {
-        const container = document.getElementById(containerId);
-        const today = new Date(); today.setHours(0,0,0,0);
-        container.innerHTML = '';
-        if (days.length === 0) { container.innerHTML = '<span class="weather-loading">NO DATA</span>'; return; }
-        days.forEach(day => {
-            const isToday = day.date.getTime() === today.getTime();
-            const row = document.createElement('div');
-            row.className = 'weather-row' + (isToday ? ' today-row' : '');
-            const dow = WEEKDAYS_EN[day.date.getDay()];
-            const ds = `${day.date.getMonth()+1}/${day.date.getDate()} ${dow}`;
-            let th = '';
-            if (day.tempMax) th += `<span class="wr-high">${day.tempMax}°</span>`;
-            if (day.tempMin) th += `<span class="wr-low">/${day.tempMin}°</span>`;
-            row.innerHTML =
-                `<div class="weather-row-date">${ds}</div>` +
-                `<div class="weather-row-icon">${getWeatherIcon(day.code)}</div>` +
-                `<div class="weather-row-temp">${th}</div>` +
-                `<div class="weather-row-pop">${day.pop ? day.pop+'%' : ''}</div>`;
-            container.appendChild(row);
+    let lastEvents = [];
+    const _rc = renderCalendar;
+    renderCalendar = function(ev) { lastEvents = ev; _rc(ev); };
+    renderCalendar([]);
+    window.addEventListener('resize', () => renderCalendar(lastEvents));
+
+    setInterval(() => {
+        const nl = document.querySelector('.now-line');
+        if (nl) {
+            const n = new Date();
+            nl.style.top = ((minOfDay(n) - HOUR_START * 60) * PX_PER_MIN) + 'px';
+        }
+    }, 60000);
+
+    // ── Weather ──
+    const WI = {
+        100:'☀️',101:'🌤',102:'🌦',103:'🌦',104:'🌨',110:'🌤',111:'🌤',112:'🌦',113:'🌦',114:'🌧',
+        115:'🌨',116:'🌨',117:'🌨',118:'🌦',119:'🌧',120:'🌨',121:'🌨',122:'🌨',123:'☀️',124:'☀️',
+        125:'🌧',126:'🌨',127:'🌨',128:'🌧',130:'☀️',131:'☀️',132:'🌤',140:'🌦',160:'🌨',170:'⛈',181:'🌨',
+        200:'☁️',201:'⛅',202:'🌧',203:'🌧',204:'🌨',205:'🌨',206:'🌧',207:'🌧',208:'⛈',209:'🌧',
+        210:'⛅',211:'⛅',212:'⛅',213:'🌧',214:'🌧',215:'🌨',216:'🌨',217:'⛈',218:'🌧',219:'🌧',
+        220:'🌨',221:'🌨',222:'🌨',223:'☁️',224:'🌧',225:'🌧',226:'🌨',228:'🌧',229:'⛈',230:'☁️',
+        231:'☁️',240:'🌧',250:'🌨',260:'🌨',270:'⛈',281:'🌨',
+        300:'🌧',301:'🌦',302:'🌧',303:'🌨',304:'🌨',306:'🌧',308:'⛈',309:'🌧',311:'🌦',313:'🌧',
+        314:'🌨',315:'🌨',316:'🌧',317:'🌧',320:'🌧',321:'🌧',322:'🌨',323:'🌧',324:'🌧',325:'🌧',
+        326:'🌨',327:'🌨',328:'🌧',329:'🌧',340:'🌨',350:'🌧',361:'🌨',371:'⛈',
+        400:'❄️',401:'🌨',402:'❄️',403:'🌨',405:'❄️',406:'❄️',407:'❄️',409:'🌨',411:'🌨',413:'🌨',
+        414:'🌧',420:'🌨',421:'🌨',422:'🌨',423:'☁️',425:'🌧',426:'🌧',427:'🌧',450:'🌧',
+    };
+    function wi(c) { return WI[Number(c)] || '🌈'; }
+    function dk(d) { return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
+
+    function parseForecast(data, wac, tai) {
+        const R = {};
+        function en(d) { const k=dk(d); if(!R[k]) R[k]={date:new Date(d),code:null,pop:null,tempMax:null,tempMin:null}; return R[k]; }
+        const st=data[0];
+        if(st.timeSeries[0]){const ts=st.timeSeries[0],a=ts.areas.find(x=>x.area.code===wac);if(a&&a.weatherCodes)ts.timeDefines.forEach((td,i)=>{const d=new Date(td);d.setHours(0,0,0,0);en(d).code=a.weatherCodes[i];});}
+        if(st.timeSeries[1]){const ts=st.timeSeries[1],a=ts.areas.find(x=>x.area.code===wac);if(a&&a.pops){const m={};ts.timeDefines.forEach((td,i)=>{const d=new Date(td);d.setHours(0,0,0,0);const k=dk(d),v=parseInt(a.pops[i],10);if(!isNaN(v))m[k]=Math.max(m[k]||0,v);});for(const[k,v]of Object.entries(m)){const e=Object.values(R).find(r=>dk(r.date)===k);if(e)e.pop=String(v);}}}
+        if(st.timeSeries[2]){const ts=st.timeSeries[2],a=ts.areas[Math.min(tai,ts.areas.length-1)];if(a&&a.temps)ts.timeDefines.forEach((td,i)=>{const f=new Date(td),d=new Date(f);d.setHours(0,0,0,0);const v=a.temps[i];if(!v||v==='')return;const e=en(d);if(f.getHours()<12)e.tempMin=v;else e.tempMax=v;});}
+        if(data[1]){const wk=data[1];if(wk.timeSeries[0]){const ts=wk.timeSeries[0],a=ts.areas.find(x=>x.area.code===wac)||ts.areas[0];if(a)ts.timeDefines.forEach((td,i)=>{const d=new Date(td);d.setHours(0,0,0,0);const e=en(d);if(a.weatherCodes&&a.weatherCodes[i]&&!e.code)e.code=a.weatherCodes[i];if(a.pops&&a.pops[i]&&a.pops[i]!==''&&!e.pop)e.pop=a.pops[i];});}
+        if(wk.timeSeries[1]){const ts=wk.timeSeries[1],a=ts.areas[Math.min(tai,ts.areas.length-1)];if(a)ts.timeDefines.forEach((td,i)=>{const d=new Date(td);d.setHours(0,0,0,0);const e=en(d);if(a.tempsMin&&a.tempsMin[i]&&a.tempsMin[i]!==''&&!e.tempMin)e.tempMin=a.tempsMin[i];if(a.tempsMax&&a.tempsMax[i]&&a.tempsMax[i]!==''&&!e.tempMax)e.tempMax=a.tempsMax[i];});}}
+        return Object.values(R).filter(d=>d.code).sort((a,b)=>a.date-b.date);
+    }
+
+    function renderWeatherRows(cid, days) {
+        const c=document.getElementById(cid), today=new Date(); today.setHours(0,0,0,0);
+        c.innerHTML='';
+        if(!days.length){c.innerHTML='<span class="weather-loading">NO DATA</span>';return;}
+        days.forEach(day=>{
+            const isT=day.date.getTime()===today.getTime();
+            const r=document.createElement('div');r.className='weather-row'+(isT?' today-row':'');
+            const dow=WKEN[day.date.getDay()],ds=`${day.date.getMonth()+1}/${day.date.getDate()} ${dow}`;
+            let th='';if(day.tempMax)th+=`<span class="wr-high">${day.tempMax}°</span>`;if(day.tempMin)th+=`<span class="wr-low">/${day.tempMin}°</span>`;
+            r.innerHTML=`<div class="weather-row-date">${ds}</div><div class="weather-row-icon">${wi(day.code)}</div><div class="weather-row-temp">${th}</div><div class="weather-row-pop">${day.pop?day.pop+'%':''}</div>`;
+            c.appendChild(r);
         });
     }
 
     async function fetchWeather() {
         try {
-            const [tr, cr] = await Promise.all([
+            const [tr,cr] = await Promise.all([
                 fetch('https://www.jma.go.jp/bosai/forecast/data/forecast/130000.json'),
                 fetch('https://www.jma.go.jp/bosai/forecast/data/forecast/120000.json'),
             ]);
-            if (!tr.ok || !cr.ok) throw new Error('HTTP error');
-            const td = await tr.json(), cd = await cr.json();
-            renderWeatherRows('weather-tokyo-rows', parseForecast(td, '130010', 0));
-            renderWeatherRows('weather-kisarazu-rows', parseForecast(cd, '120030', 1));
-        } catch (err) {
-            console.error('Weather fetch error:', err);
-            document.getElementById('weather-tokyo-rows').innerHTML = '<span class="weather-loading">ERROR</span>';
-            document.getElementById('weather-kisarazu-rows').innerHTML = '<span class="weather-loading">ERROR</span>';
+            if(!tr.ok||!cr.ok)throw new Error('HTTP error');
+            const td=await tr.json(),cd=await cr.json();
+            renderWeatherRows('weather-tokyo-rows',parseForecast(td,'130010',0));
+            renderWeatherRows('weather-kisarazu-rows',parseForecast(cd,'120030',1));
+        } catch(e) {
+            console.error(e);
+            document.getElementById('weather-tokyo-rows').innerHTML='<span class="weather-loading">ERROR</span>';
+            document.getElementById('weather-kisarazu-rows').innerHTML='<span class="weather-loading">ERROR</span>';
         }
     }
-    fetchWeather();
-    setInterval(fetchWeather, 3 * 60 * 60 * 1000);
+    fetchWeather(); setInterval(fetchWeather, 3*60*60*1000);
     </script>
 </body>
 </html>
