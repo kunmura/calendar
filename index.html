@@ -310,6 +310,14 @@
             display: block; font-size: 0.6rem; font-weight: 900;
             color: var(--text-dim); letter-spacing: 0.1em; margin-bottom: 3px;
         }
+        .event-popup select {
+            width: 100%; background: var(--bg); color: var(--silver);
+            border: 1px solid var(--border); padding: 6px 8px;
+            font-family: 'Noto Sans JP', sans-serif; font-size: 0.82rem;
+            font-weight: 700; margin-bottom: 8px; outline: none;
+            cursor: pointer;
+        }
+        .event-popup select:focus { border-color: var(--blue-light); }
         .event-popup input[type="text"],
         .event-popup input[type="time"] {
             width: 100%; background: var(--bg); color: var(--silver);
@@ -751,9 +759,7 @@
     }
 
     function getLaneY(lane, clientY) {
-        const rect = lane.getBoundingClientRect();
-        const scrollEl = lane.closest('#timetable-scroll');
-        return clientY - rect.top + scrollEl.scrollTop - lane.offsetTop;
+        return clientY - lane.getBoundingClientRect().top;
     }
 
     // ── Event drag-move state ──
@@ -873,9 +879,7 @@
 
             // Drag-to-create
             if (!dragState) return;
-            const rect = dragState.lane.getBoundingClientRect();
-            const scrollEl = dragState.lane.closest('#timetable-scroll');
-            const y = e.clientY - rect.top + scrollEl.scrollTop - dragState.lane.offsetTop;
+            const y = getLaneY(dragState.lane, e.clientY);
             let endMin = snapTo15(yToMin(y));
             endMin = Math.max(dragState.startMin + 15, Math.min(HOUR_END * 60, endMin));
             dragState.currentMin = endMin;
@@ -1075,6 +1079,8 @@
         const dateStr = `${eventDate.getFullYear()}.${String(eventDate.getMonth()+1).padStart(2,'0')}.${String(eventDate.getDate()).padStart(2,'0')}`;
         popup.innerHTML = `
             <div class="event-popup-title">// NEW EVENT — ${dateStr}</div>
+            <label>CALENDAR</label>
+            <select id="ep-cal">${CALENDAR_IDS.map(c => `<option value="${c.id}" style="color:${c.color}">${escapeHtml(c.label)}</option>`).join('')}</select>
             <label>TITLE</label>
             <input type="text" id="ep-title" placeholder="Event title">
             <div class="event-popup-time-row">
@@ -1105,6 +1111,7 @@
             const title = titleInput.value.trim();
             if (!title) { titleInput.style.borderColor = 'var(--accent)'; titleInput.focus(); return; }
 
+            const calId = document.getElementById('ep-cal').value;
             const startTime = document.getElementById('ep-start').value;
             const endTime = document.getElementById('ep-end').value;
             const [sh, sm] = startTime.split(':').map(Number);
@@ -1121,7 +1128,7 @@
 
             try {
                 await gapi.client.calendar.events.insert({
-                    calendarId: 'primary',
+                    calendarId: calId,
                     resource: {
                         summary: title,
                         start: { dateTime: evStart.toISOString(), timeZone: 'Asia/Tokyo' },
