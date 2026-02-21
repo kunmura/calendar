@@ -427,11 +427,13 @@
             gapiInited = true;
         });
     }
+    let tokenExpiresAt = 0;
     function gisLoaded() {
         tokenClient = google.accounts.oauth2.initTokenClient({
             client_id: CLIENT_ID, scope: SCOPES,
             callback: (r) => {
                 if (r.error) return;
+                tokenExpiresAt = Date.now() + (r.expires_in - 60) * 1000;
                 document.getElementById('auth-button').textContent = 'AUTHORIZED';
                 document.getElementById('auth-button').classList.add('authed');
                 fetchCalendarEvents(); setInterval(fetchCalendarEvents, 15*60*1000);
@@ -443,6 +445,18 @@
         if (!gapiInited || !gisInited) { alert('Loading...'); return; }
         tokenClient.requestAccessToken({ prompt: '' });
     }
+    async function ensureToken() {
+        if (Date.now() < tokenExpiresAt) return;
+        return new Promise((resolve) => {
+            const origCb = tokenClient.callback;
+            tokenClient.callback = (r) => {
+                origCb(r);
+                tokenClient.callback = origCb;
+                resolve();
+            };
+            tokenClient.requestAccessToken({ prompt: '' });
+        });
+    }
     (function w1(){ if(typeof gapi!=='undefined')gapiLoaded();else setTimeout(w1,200);})();
     (function w2(){ if(typeof google!=='undefined'&&google.accounts)gisLoaded();else setTimeout(w2,200);})();
 
@@ -453,6 +467,7 @@
     }
 
     async function fetchCalendarEvents() {
+        await ensureToken();
         const { start, end } = get7DayRange();
         try {
             const results = await Promise.all(CALENDAR_IDS.map(async (cal) => {
@@ -924,6 +939,7 @@
 
     // ── Move event via API ──
     async function moveEvent(eventId, calendarId, origDayIndex, newDayIndex, origStartMin, newStartMin, duration) {
+        await ensureToken();
         const { start } = get7DayRange();
         const newDate = new Date(start);
         newDate.setDate(start.getDate() + newDayIndex);
