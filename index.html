@@ -65,20 +65,31 @@
             flex: 1; display: flex; flex-direction: column;
             align-items: center; justify-content: center;
         }
-        #sidebar-hour {
+        #analog-clock { display: block; }
+        #digital-clock { text-align: center; }
+        #sidebar-clock .hidden { display: none !important; }
+        #digital-hour {
             font-family: 'Orbitron', monospace; font-size: 5.5rem; font-weight: 900;
             color: #d0d6de; text-shadow: 1px 1px 0 rgba(26,58,92,0.5);
             letter-spacing: 0.04em; line-height: 1;
         }
-        #sidebar-min {
+        #digital-min {
             font-family: 'Orbitron', monospace; font-size: 5.5rem; font-weight: 900;
             color: #90a0b4; text-shadow: 1px 1px 0 rgba(26,58,92,0.5);
             letter-spacing: 0.04em; line-height: 1; margin-top: -6px;
         }
-        #sidebar-sec {
+        #digital-sec {
             font-family: 'Orbitron', monospace; font-size: 1rem; font-weight: 700;
             color: var(--silver-dim); margin-top: 4px; letter-spacing: 0.06em;
         }
+        #clock-toggle {
+            margin-top: 8px; background: transparent;
+            color: var(--text-dim); border: 1px solid var(--border);
+            padding: 3px 10px; cursor: pointer; font-size: 0.45rem;
+            font-family: 'Orbitron', monospace; font-weight: 700; letter-spacing: 0.1em;
+            transition: all 0.15s;
+        }
+        #clock-toggle:hover { background: var(--panel-light); color: var(--silver); }
         #auth-button {
             margin-bottom: 8px; background: transparent;
             color: var(--silver-dim); border: 1px solid var(--border);
@@ -103,8 +114,8 @@
             letter-spacing: 0.15em; margin-top: 3px;
         }
 
-        .wr-high { color: var(--accent); }
-        .wr-low { color: var(--blue-light); }
+        .wr-high { color: #e84455; }
+        .wr-low { color: #5a9bd5; }
 
         /* ====== Main ====== */
         #main {
@@ -139,19 +150,26 @@
         .df.sun .df-dow, .df.sun .df-num { color: var(--accent-dim); }
         .df-weather {
             display: flex; flex-direction: column; align-items: center;
-            gap: 1px; margin-top: 3px;
+            gap: 3px; margin-top: 5px;
         }
         .df-weather-row {
             display: flex; align-items: center; justify-content: center;
-            gap: 2px; font-size: 0.55rem; line-height: 1;
+            gap: 4px; font-size: 0.55rem; line-height: 1;
         }
         .df-weather-label {
-            font-family: 'Orbitron', monospace; font-size: 0.4rem; font-weight: 900;
-            color: var(--silver-dim); letter-spacing: 0.08em;
+            font-family: 'Orbitron', monospace; font-size: 0.45rem; font-weight: 900;
+            color: #667788; letter-spacing: 0.08em;
+            min-width: 0.7em;
         }
-        .df-weather-icon { font-size: 0.75rem; }
-        .df-weather-temp { font-weight: 900; font-size: 0.55rem; }
-        .df-weather-pop { color: var(--blue-light); font-size: 0.48rem; font-weight: 900; }
+        .df-weather-icon { font-size: 0.8rem; }
+        .df-weather-temp {
+            font-weight: 900; font-size: 0.72rem;
+            display: inline-flex; align-items: baseline; gap: 1px;
+        }
+        .df-weather-pop {
+            color: #4a9cd8; font-size: 0.52rem; font-weight: 900;
+            opacity: 0.85;
+        }
 
         /* All-day strip */
         #allday-strip {
@@ -210,11 +228,11 @@
             position: relative; border-left: 1px solid var(--border);
         }
 
-        /* ====== Event blocks (white style) ====== */
+        /* ====== Event blocks ====== */
         .ev-block {
             position: absolute;
-            background: rgba(255,255,255,0.92);
-            border: 1px solid rgba(200,205,215,0.5);
+            background: rgba(74,128,192,0.12);
+            border: 1px solid rgba(74,128,192,0.3);
             border-left: 4px solid #4a80c0;
             display: flex; flex-direction: column;
             align-items: center; justify-content: center;
@@ -227,13 +245,14 @@
             border-radius: 3px;
         }
         .ev-block:hover {
+            background: rgba(74,128,192,0.2);
             box-shadow: 0 4px 16px rgba(0,0,0,0.35);
             transform: translateY(-1px);
             z-index: 5;
         }
         .ev-block .ev-name {
             font-weight: 900; font-size: 0.78rem;
-            color: #1a1a2e;
+            color: #c0c8d0;
             line-height: 1.2;
             overflow: hidden; text-overflow: ellipsis;
             display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
@@ -242,7 +261,7 @@
         .ev-block .ev-span {
             font-family: 'Orbitron', monospace;
             font-size: 0.5rem; font-weight: 700;
-            color: #5a6070; letter-spacing: 0.03em;
+            color: #6a7a8c; letter-spacing: 0.03em;
             margin-top: 2px; white-space: nowrap;
         }
         /* Small events: single line */
@@ -258,8 +277,8 @@
         }
         .ev-block-ghost {
             position: absolute;
-            background: rgba(255,255,255,0.6);
-            border: 1px dashed #4a80c0;
+            background: rgba(74,128,192,0.18);
+            border: 1px dashed rgba(74,128,192,0.5);
             border-left: 4px solid #4a80c0;
             border-radius: 3px;
             z-index: 20; pointer-events: none;
@@ -271,7 +290,7 @@
         }
         .ev-block-ghost .ev-name {
             font-weight: 900; font-size: 0.78rem;
-            color: #1a1a2e; opacity: 0.7;
+            color: #c0c8d0; opacity: 0.7;
         }
 
         /* Now line */
@@ -381,9 +400,34 @@
 
     <aside id="sidebar">
         <div id="sidebar-clock">
-            <div id="sidebar-hour">--</div>
-            <div id="sidebar-min">--</div>
-            <div id="sidebar-sec">:--</div>
+            <svg id="analog-clock" viewBox="0 0 160 160" width="160" height="160">
+                <circle cx="80" cy="80" r="78" fill="none" stroke="var(--border)" stroke-width="1.5"/>
+                <g id="clock-ticks">
+                    <line x1="80" y1="6" x2="80" y2="20" stroke="#3a4858" stroke-width="1.5"/>
+                    <line x1="80" y1="140" x2="80" y2="154" stroke="#3a4858" stroke-width="1.5"/>
+                    <line x1="6" y1="80" x2="20" y2="80" stroke="#3a4858" stroke-width="1.5"/>
+                    <line x1="140" y1="80" x2="154" y2="80" stroke="#3a4858" stroke-width="1.5"/>
+                    <line x1="117.4" y1="10.6" x2="112.4" y2="19.3" stroke="#2a3444" stroke-width="1"/>
+                    <line x1="149.4" y1="42.6" x2="140.7" y2="47.6" stroke="#2a3444" stroke-width="1"/>
+                    <line x1="149.4" y1="117.4" x2="140.7" y2="112.4" stroke="#2a3444" stroke-width="1"/>
+                    <line x1="117.4" y1="149.4" x2="112.4" y2="140.7" stroke="#2a3444" stroke-width="1"/>
+                    <line x1="42.6" y1="149.4" x2="47.6" y2="140.7" stroke="#2a3444" stroke-width="1"/>
+                    <line x1="10.6" y1="117.4" x2="19.3" y2="112.4" stroke="#2a3444" stroke-width="1"/>
+                    <line x1="10.6" y1="42.6" x2="19.3" y2="47.6" stroke="#2a3444" stroke-width="1"/>
+                    <line x1="42.6" y1="10.6" x2="47.6" y2="19.3" stroke="#2a3444" stroke-width="1"/>
+                </g>
+                <line id="clock-hour" x1="80" y1="80" x2="80" y2="38" stroke="#c0c8d0" stroke-width="3.5" stroke-linecap="round"/>
+                <line id="clock-min" x1="80" y1="80" x2="80" y2="22" stroke="#90a0b4" stroke-width="2" stroke-linecap="round"/>
+                <line id="clock-sec" x1="80" y1="80" x2="80" y2="18" stroke="var(--accent)" stroke-width="0.8" stroke-linecap="round"/>
+                <circle id="clock-sec-tip" cx="80" cy="18" r="2" fill="var(--accent)"/>
+                <circle cx="80" cy="80" r="3" fill="#c0c8d0"/>
+            </svg>
+            <div id="digital-clock" class="hidden">
+                <div id="digital-hour">--</div>
+                <div id="digital-min">--</div>
+                <div id="digital-sec">:--</div>
+            </div>
+            <button id="clock-toggle" onclick="toggleClockMode()">DIGITAL</button>
         </div>
         <button id="auth-button" onclick="handleAuth()">SIGN IN</button>
         <div id="zoom-ctrl">
@@ -427,20 +471,63 @@
     let weatherDataKisarazu = [];
 
     // ── Clock (sidebar) ──
+    const clockHourEl = document.getElementById('clock-hour');
+    const clockMinEl = document.getElementById('clock-min');
+    const clockSecEl = document.getElementById('clock-sec');
+    const clockSecTip = document.getElementById('clock-sec-tip');
+    const analogClockEl = document.getElementById('analog-clock');
+    const digitalClockEl = document.getElementById('digital-clock');
+    const clockToggleBtn = document.getElementById('clock-toggle');
+
+    let clockMode = localStorage.getItem('clockMode') || 'analog';
+    function applyClockMode() {
+        if (clockMode === 'analog') {
+            analogClockEl.classList.remove('hidden');
+            digitalClockEl.classList.add('hidden');
+            clockToggleBtn.textContent = 'DIGITAL';
+        } else {
+            analogClockEl.classList.add('hidden');
+            digitalClockEl.classList.remove('hidden');
+            clockToggleBtn.textContent = 'ANALOG';
+        }
+    }
+    function toggleClockMode() {
+        clockMode = clockMode === 'analog' ? 'digital' : 'analog';
+        localStorage.setItem('clockMode', clockMode);
+        applyClockMode();
+    }
+    applyClockMode();
+
     function updateClock() {
         const n = new Date();
-        document.getElementById('sidebar-hour').textContent =
+        const h = n.getHours() % 12, m = n.getMinutes(), s = n.getSeconds(), ms = n.getMilliseconds();
+
+        // Analog
+        const secAngle = (s + ms / 1000) * 6;
+        const minAngle = m * 6 + s * 0.1;
+        const hourAngle = h * 30 + m * 0.5;
+        clockHourEl.setAttribute('transform', `rotate(${hourAngle} 80 80)`);
+        clockMinEl.setAttribute('transform', `rotate(${minAngle} 80 80)`);
+        clockSecEl.setAttribute('transform', `rotate(${secAngle} 80 80)`);
+        clockSecTip.setAttribute('transform', `rotate(${secAngle} 80 80)`);
+
+        // Digital
+        document.getElementById('digital-hour').textContent =
             String(n.getHours()).padStart(2,'0');
-        document.getElementById('sidebar-min').textContent =
+        document.getElementById('digital-min').textContent =
             String(n.getMinutes()).padStart(2,'0');
-        document.getElementById('sidebar-sec').textContent =
-            `:${String(n.getSeconds()).padStart(2,'0')}`;
+        document.getElementById('digital-sec').textContent =
+            `:${String(s).padStart(2,'0')}`;
+
+        // Date
         document.getElementById('sidebar-date').textContent =
             `${n.getFullYear()}.${String(n.getMonth()+1).padStart(2,'0')}.${String(n.getDate()).padStart(2,'0')}`;
         document.getElementById('sidebar-weekday').textContent =
             ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][n.getDay()];
+
+        requestAnimationFrame(updateClock);
     }
-    setInterval(updateClock, 1000); updateClock();
+    requestAnimationFrame(updateClock);
 
     // ── Google Calendar ──
     let tokenClient, gapiInited = false, gisInited = false;
@@ -666,7 +753,16 @@
                 el.style.height = Math.max(22, h) + 'px';
                 el.style.left = `calc(${lPct}% + 2px)`;
                 el.style.width = `calc(${wPct}% - 4px)`;
-                if (ev._calendarColor) el.style.borderLeftColor = ev._calendarColor;
+                if (ev._calendarColor) {
+                    el.style.borderLeftColor = ev._calendarColor;
+                    el.style.background = ev._calendarColor.replace(')', ',0.12)').replace('rgb(', 'rgba(').replace('#', '');
+                    // Parse hex color to rgba for background tint
+                    const c = ev._calendarColor;
+                    const r = parseInt(c.slice(1,3),16), g = parseInt(c.slice(3,5),16), b = parseInt(c.slice(5,7),16);
+                    el.style.background = `rgba(${r},${g},${b},0.12)`;
+                    el.style.borderColor = `rgba(${r},${g},${b},0.3)`;
+                    el.style.borderLeftColor = ev._calendarColor;
+                }
                 el.dataset.eventId = ev.id;
                 el.dataset.calendarId = ev._calendarId || 'primary';
                 el.dataset.dayIndex = di;
@@ -781,7 +877,8 @@
         let html = `<span class="df-weather-icon">${wi(w.code)}</span>`;
         let temp = '';
         if (w.tempMax) temp += `<span class="wr-high">${w.tempMax}°</span>`;
-        if (w.tempMin) temp += `<span class="wr-low">/${w.tempMin}°</span>`;
+        if (w.tempMax && w.tempMin) temp += `<span style="color:#3a4858;margin:0 1px">/</span>`;
+        if (w.tempMin) temp += `<span class="wr-low">${w.tempMin}°</span>`;
         if (temp) html += `<span class="df-weather-temp">${temp}</span>`;
         if (w.pop) html += `<span class="df-weather-pop">${w.pop}%</span>`;
         return html;
