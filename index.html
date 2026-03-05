@@ -989,7 +989,7 @@
     function setupDragListeners() {
         document.addEventListener('mousedown', (e) => {
             if (e.button !== 0) return;
-            if (document.querySelector('.event-popup')) return;
+            if (document.querySelector('.event-popup') || document.querySelector('.settings-popup')) return;
 
             // Check if clicking on an event block
             const evBlock = e.target.closest('.ev-block');
