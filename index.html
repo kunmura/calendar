@@ -1420,14 +1420,14 @@
                 });
             });
 
-            document.getElementById('cal-add').addEventListener('click', () => {
+            popup.querySelector('#cal-add').addEventListener('click', () => {
                 CALENDAR_IDS.push({ id: '', color: '#4a80c0', label: '' });
                 renderEntries();
                 const ids = popup.querySelectorAll('.cal-id');
                 ids[ids.length - 1].focus();
             });
 
-            document.getElementById('cal-save').addEventListener('click', () => {
+            popup.querySelector('#cal-save').addEventListener('click', () => {
                 readInputs();
                 const valid = CALENDAR_IDS.filter(c => c.id.trim());
                 if (!valid.length) { alert('At least one calendar ID is required.'); return; }
@@ -1437,7 +1437,7 @@
                 fetchCalendarEvents();
             });
 
-            document.getElementById('cal-close').addEventListener('click', () => {
+            popup.querySelector('#cal-close').addEventListener('click', () => {
                 CALENDAR_IDS = loadCalendarIds();
                 popup.remove();
             });
