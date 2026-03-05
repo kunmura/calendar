@@ -476,7 +476,7 @@
             <button id="clock-toggle" onclick="toggleClockMode()">DIGITAL</button>
         </div>
         <button id="auth-button" onclick="handleAuth()">SIGN IN</button>
-        <button id="cal-settings-btn" onclick="showCalSettings()">CALENDARS</button>
+        <button id="cal-settings-btn">CALENDARS</button>
         <div id="zoom-ctrl">
             <button onclick="zoomOut()" title="Zoom out">−</button>
             <button onclick="zoomFit()" title="Fit to screen">·</button>
@@ -1468,6 +1468,7 @@
         }, 100);
     }
 
+    document.getElementById('cal-settings-btn').addEventListener('click', showCalSettings);
     setupDragListeners();
     </script>
 </body>
