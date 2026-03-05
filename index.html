@@ -100,6 +100,52 @@
         #auth-button:hover { background: var(--panel-light); color: var(--silver); }
         #auth-button.authed { color: var(--text-dim); cursor: default; }
 
+        #cal-settings-btn {
+            margin-bottom: 4px; background: transparent;
+            color: var(--silver-dim); border: 1px solid var(--border);
+            padding: 5px 16px; cursor: pointer; font-size: 0.55rem;
+            font-family: 'Orbitron', monospace; font-weight: 700; letter-spacing: 0.1em;
+            transition: all 0.15s; display: none;
+        }
+        #cal-settings-btn:hover { background: var(--panel-light); color: var(--silver); }
+
+        .settings-popup {
+            position: fixed; z-index: 200;
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            padding: 14px; min-width: 300px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+        }
+        .settings-popup .event-popup-title { margin-bottom: 10px; }
+        .cal-entry {
+            display: flex; gap: 6px; margin-bottom: 6px; align-items: center;
+        }
+        .cal-entry input[type="text"] {
+            flex: 1; background: var(--bg); color: var(--silver);
+            border: 1px solid var(--border); padding: 5px 8px;
+            font-family: 'Noto Sans JP', sans-serif; font-size: 0.78rem;
+            font-weight: 700; outline: none;
+        }
+        .cal-entry input[type="color"] {
+            width: 32px; height: 28px; border: 1px solid var(--border);
+            background: var(--bg); cursor: pointer; padding: 1px;
+        }
+        .cal-entry input[type="text"]:focus { border-color: var(--blue-light); }
+        .cal-entry .cal-remove {
+            background: transparent; border: 1px solid var(--border);
+            color: var(--accent-dim); cursor: pointer; padding: 4px 8px;
+            font-size: 0.7rem; font-weight: 900;
+        }
+        .cal-entry .cal-remove:hover { background: rgba(180,30,40,0.15); color: var(--accent); }
+        .cal-add-btn {
+            background: transparent; border: 1px solid var(--border);
+            color: var(--silver-dim); cursor: pointer; padding: 4px 12px;
+            font-family: 'Orbitron', monospace; font-size: 0.5rem;
+            font-weight: 900; letter-spacing: 0.1em; margin-bottom: 10px;
+        }
+        .cal-add-btn:hover { background: var(--panel); color: var(--silver); }
+
         #sidebar-bottom {
             width: 100%; padding: 12px 4px;
             border-top: 1px solid var(--border);
@@ -430,6 +476,7 @@
             <button id="clock-toggle" onclick="toggleClockMode()">DIGITAL</button>
         </div>
         <button id="auth-button" onclick="handleAuth()">SIGN IN</button>
+        <button id="cal-settings-btn" onclick="showCalSettings()">CALENDARS</button>
         <div id="zoom-ctrl">
             <button onclick="zoomOut()" title="Zoom out">−</button>
             <button onclick="zoomFit()" title="Fit to screen">·</button>
@@ -456,10 +503,16 @@
     const SCOPES = 'https://www.googleapis.com/auth/calendar';
     const WKEN = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
 
-    const CALENDAR_IDS = [
-        { id: 'primary', color: '#4a80c0', label: 'Main' },
-        { id: 'masa.farm.staff@gmail.com', color: '#4a8c6a', label: 'Farm' },
-    ];
+    const DEFAULT_CALENDARS = [{ id: 'primary', color: '#4a80c0', label: 'Main' }];
+    function loadCalendarIds() {
+        try {
+            const s = localStorage.getItem('calendarIds');
+            if (s) { const v = JSON.parse(s); if (Array.isArray(v) && v.length) return v; }
+        } catch(e) {}
+        return DEFAULT_CALENDARS;
+    }
+    function saveCalendarIds(ids) { localStorage.setItem('calendarIds', JSON.stringify(ids)); }
+    let CALENDAR_IDS = loadCalendarIds();
 
     const HOUR_START = 5;
     const HOUR_END = 24;
@@ -546,6 +599,7 @@
                 tokenExpiresAt = Date.now() + (r.expires_in - 60) * 1000;
                 document.getElementById('auth-button').textContent = 'AUTHORIZED';
                 document.getElementById('auth-button').classList.add('authed');
+                document.getElementById('cal-settings-btn').style.display = '';
                 fetchCalendarEvents().then(() => zoomFit()); setInterval(fetchCalendarEvents, 15*60*1000);
             },
         });
@@ -1324,6 +1378,91 @@
         setTimeout(() => {
             function outsideClick(e) {
                 if (!popup.contains(e.target)) { closePopup(); document.removeEventListener('mousedown', outsideClick); }
+            }
+            document.addEventListener('mousedown', outsideClick);
+        }, 100);
+    }
+
+    // ── Calendar settings popup ──
+    function showCalSettings() {
+        const old = document.querySelector('.settings-popup');
+        if (old) { old.remove(); return; }
+
+        const popup = document.createElement('div');
+        popup.className = 'settings-popup';
+
+        function renderEntries() {
+            const entries = CALENDAR_IDS.map((c, i) => `
+                <div class="cal-entry">
+                    <input type="color" value="${c.color}" data-idx="${i}" class="cal-color">
+                    <input type="text" value="${escapeHtml(c.label)}" placeholder="Label" data-idx="${i}" class="cal-label" style="width:60px;flex:none">
+                    <input type="text" value="${escapeHtml(c.id)}" placeholder="Calendar ID" data-idx="${i}" class="cal-id">
+                    <button class="cal-remove" data-idx="${i}">&times;</button>
+                </div>
+            `).join('');
+
+            popup.innerHTML = `
+                <div class="event-popup-title">// CALENDARS</div>
+                <div id="cal-entries">${entries}</div>
+                <button class="cal-add-btn" id="cal-add">+ ADD</button>
+                <div class="event-popup-buttons">
+                    <button class="btn-save" id="cal-save">SAVE</button>
+                    <button class="btn-cancel" id="cal-close">CLOSE</button>
+                </div>
+            `;
+
+            popup.querySelectorAll('.cal-remove').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = parseInt(btn.dataset.idx);
+                    CALENDAR_IDS.splice(idx, 1);
+                    if (CALENDAR_IDS.length === 0) CALENDAR_IDS.push({ id: 'primary', color: '#4a80c0', label: 'Main' });
+                    renderEntries();
+                });
+            });
+
+            document.getElementById('cal-add').addEventListener('click', () => {
+                CALENDAR_IDS.push({ id: '', color: '#4a80c0', label: '' });
+                renderEntries();
+                const ids = popup.querySelectorAll('.cal-id');
+                ids[ids.length - 1].focus();
+            });
+
+            document.getElementById('cal-save').addEventListener('click', () => {
+                readInputs();
+                const valid = CALENDAR_IDS.filter(c => c.id.trim());
+                if (!valid.length) { alert('At least one calendar ID is required.'); return; }
+                CALENDAR_IDS = valid;
+                saveCalendarIds(CALENDAR_IDS);
+                popup.remove();
+                fetchCalendarEvents();
+            });
+
+            document.getElementById('cal-close').addEventListener('click', () => {
+                CALENDAR_IDS = loadCalendarIds();
+                popup.remove();
+            });
+        }
+
+        function readInputs() {
+            popup.querySelectorAll('.cal-entry').forEach((row, i) => {
+                CALENDAR_IDS[i] = {
+                    id: row.querySelector('.cal-id').value.trim(),
+                    color: row.querySelector('.cal-color').value,
+                    label: row.querySelector('.cal-label').value.trim() || row.querySelector('.cal-id').value.trim(),
+                };
+            });
+        }
+
+        renderEntries();
+        document.body.appendChild(popup);
+
+        setTimeout(() => {
+            function outsideClick(e) {
+                if (!popup.contains(e.target) && e.target.id !== 'cal-settings-btn') {
+                    CALENDAR_IDS = loadCalendarIds();
+                    popup.remove();
+                    document.removeEventListener('mousedown', outsideClick);
+                }
             }
             document.addEventListener('mousedown', outsideClick);
         }, 100);
