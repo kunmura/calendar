@@ -774,10 +774,14 @@
 
             // Overlap layout
             timed.sort((a, b) => new Date(a.start.dateTime) - new Date(b.start.dateTime));
+            const dayStr = date.toDateString();
             const items = timed.map(ev => {
                 const es = new Date(ev.start.dateTime), ee = new Date(ev.end.dateTime);
                 let sm = minOfDay(es), em = minOfDay(ee);
-                if (ee.toDateString() !== es.toDateString()) em = HOUR_END * 60;
+                const startsToday = es.toDateString() === dayStr;
+                const endsToday = ee.toDateString() === dayStr;
+                if (!startsToday) sm = HOUR_START * 60;
+                if (!endsToday) em = HOUR_END * 60;
                 if (em <= sm) em = sm + 30;
                 return { ev, es, ee, sm, em, col: 0, totalCols: 1 };
             });
